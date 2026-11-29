@@ -62,6 +62,18 @@ export const COMMITTEE_ROLES = {
     'Liaison parents',
     'Membre',
   ],
+  'Ateliers': [
+    'Porte-parole',
+    'Liaison direction et OPP',
+    'Liaison parents',
+    'Membre',
+  ],
+  'Bazar': [
+    'Porte-parole',
+    'Liaison direction et OPP',
+    'Liaison parents',
+    'Membre',
+  ],
   'Bibliothèque': [
     'Porte-parole',
     'Membre',
