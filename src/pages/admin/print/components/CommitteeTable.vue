@@ -27,9 +27,9 @@
         </template>
       </template>
 
-      <!-- Without role grouping (flat list, bold porte-parole) -->
+      <!-- Without role grouping (flat list, bold leads) -->
       <template v-else>
-        <tr v-for="member in members" :key="member.memberId" class="member-row" :class="{ 'member-bold': member.isPorteParole }">
+        <tr v-for="member in members" :key="member.memberId" class="member-row" :class="{ 'member-bold': member.isLead }">
           <td class="member-name-cell">
             {{ member.fullName }}
           </td>

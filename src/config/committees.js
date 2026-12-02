@@ -14,9 +14,21 @@ export const FEVES_COMMITTEE_ID = 'Feves'
 export const STUDENT_MEMBER_ROLE = 'Membre'
 
 /**
- * Roles that lead a committee; their role chip is highlighted
+ * Roles that lead or represent a committee, in any committee
+ * Their role chip is highlighted, they are shown as the committee's contacts on the home page,
+ * and they are bolded on the print page
  */
-export const CHAIR_ROLES = ['Président', 'Présidente', 'Co-président', 'Co-présidente']
+export const LEAD_ROLES = [
+  'Président',
+  'Présidente',
+  'Co-président',
+  'Co-présidente',
+  'Porte-parole',
+  'Liaison OPP',
+  'Liaison direction',
+  'Liaison direction et OPP',
+  'Liaison parents',
+]
 
 /**
  * Roles for committees that have no list of their own (including new committees)

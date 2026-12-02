@@ -18,100 +18,110 @@
     <!-- One small card per committee, all the same size, as many per row as fit: there is little to say about each -->
     <div class="committee-grid">
       <v-card
-        v-for="{ committee, role, chairs, membersMailto } in committees"
+        v-for="{ committee, role, leads, membersMailto } in committees"
         :key="committee.id"
+        class="d-flex flex-column"
       >
-        <router-link class="committee-header bg-primary" :to="`/committees#committee-${committee.id}`">{{ committee.name }}</router-link>
+        <!-- The name opens the committees page at this committee; the committee's own channels sit beside it -->
+        <div class="committee-header bg-primary d-flex align-center">
+          <router-link class="committee-name" :to="`/committees#committee-${committee.id}`">{{ committee.name }}</router-link>
 
-        <!-- Everything else on one line, wrapping as needed -->
-        <div class="committee-body d-flex flex-wrap align-center">
-          <v-chip
-            v-if="role"
-            :color="CHAIR_ROLES.includes(role) ? 'primary' : undefined"
-            size="x-small"
-            variant="tonal"
-          >
-            {{ role }}
-          </v-chip>
-
-          <span class="text-medium-emphasis text-no-wrap">
-            {{ $i18n('committees.memberCount', committee.members.length) }}
-          </span>
-
-          <!-- The committee's own channels -->
-          <span v-if="committee.email || committee.phone || committee.url" class="contact channels">
-            <v-btn
-              v-if="committee.email"
-              :aria-label="$i18n('dashboard.emailContact', committee.name)"
-              density="compact"
-              :href="`mailto:${committee.email}`"
-              icon="mdi-email"
-              size="small"
-              variant="text"
-            />
-
-            <v-btn
-              v-if="committee.phone"
-              :aria-label="$i18n('dashboard.callContact', committee.name)"
-              density="compact"
-              :href="`tel:${committee.phone}`"
-              icon="mdi-phone"
-              size="small"
-              variant="text"
-            />
-
-            <v-btn
-              v-if="committee.url"
-              :aria-label="$i18n('dashboard.visitWebsite', committee.name)"
-              density="compact"
-              :href="ensureHttps(committee.url)"
-              icon="mdi-web"
-              rel="noopener noreferrer"
-              size="small"
-              target="_blank"
-              variant="text"
-            />
-          </span>
-
-          <span v-for="{ person: chair, isMe } in chairs" :key="chair.id" class="contact">
-            <v-icon class="me-1" color="primary" size="small" :title="$i18n('dashboard.committeeChairs')">mdi-account-star</v-icon>
-            {{ chair.fullName }}
-            <!-- Never offer to email or call yourself -->
-            <v-btn
-              v-if="chair.email && !isMe"
-              :aria-label="$i18n('dashboard.emailContact', chair.fullName)"
-              class="contact-button"
-              density="compact"
-              :href="`mailto:${chair.email}`"
-              icon="mdi-email"
-              size="small"
-              variant="text"
-            />
-
-            <v-btn
-              v-if="chair.phone && !isMe"
-              :aria-label="$i18n('dashboard.callContact', chair.fullName)"
-              class="contact-button"
-              density="compact"
-              :href="`tel:${chair.phone}`"
-              icon="mdi-phone"
-              size="small"
-              variant="text"
-            />
-          </span>
-
-          <!-- A chair writes to the whole committee instead -->
           <v-btn
-            v-if="membersMailto"
+            v-if="committee.email"
+            :aria-label="$i18n('dashboard.emailContact', committee.name)"
             density="compact"
-            :href="membersMailto"
-            prepend-icon="mdi-email-multiple"
+            :href="`mailto:${committee.email}`"
+            icon="mdi-email"
             size="small"
             variant="text"
-          >
-            {{ $i18n('dashboard.emailCommitteeMembers') }}
-          </v-btn>
+          />
+
+          <v-btn
+            v-if="committee.phone"
+            :aria-label="$i18n('dashboard.callContact', committee.name)"
+            density="compact"
+            :href="`tel:${committee.phone}`"
+            icon="mdi-phone"
+            size="small"
+            variant="text"
+          />
+
+          <v-btn
+            v-if="committee.url"
+            :aria-label="$i18n('dashboard.visitWebsite', committee.name)"
+            density="compact"
+            :href="ensureHttps(committee.url)"
+            icon="mdi-web"
+            rel="noopener noreferrer"
+            size="small"
+            target="_blank"
+            variant="text"
+          />
         </div>
+
+        <div class="committee-body flex-grow-1">
+          <!-- My role and the committee's size -->
+          <div class="d-flex align-center ga-3">
+            <v-chip
+              v-if="role"
+              :color="LEAD_ROLES.includes(role) ? 'primary' : undefined"
+              size="x-small"
+              variant="tonal"
+            >
+              {{ role }}
+            </v-chip>
+
+            <span class="text-medium-emphasis">
+              {{ $i18n('committees.memberCount', committee.members.length) }}
+            </span>
+          </div>
+
+          <!-- One row per lead, their shortcuts lined up on the right -->
+          <div v-if="leads.length > 0" class="leads">
+            <div v-for="{ person: lead, isMe } in leads" :key="lead.id" class="d-flex align-center">
+              <v-icon class="me-2" color="primary" size="small" :title="$i18n('dashboard.committeeLeads')">mdi-account-star</v-icon>
+              <span class="lead-name">{{ lead.fullName }}</span>
+
+              <!-- Never offer to email or call yourself -->
+              <v-btn
+                v-if="lead.email && !isMe"
+                :aria-label="$i18n('dashboard.emailContact', lead.fullName)"
+                density="compact"
+                :href="`mailto:${lead.email}`"
+                icon="mdi-email"
+                size="small"
+                variant="text"
+              />
+
+              <v-btn
+                v-if="lead.phone && !isMe"
+                :aria-label="$i18n('dashboard.callContact', lead.fullName)"
+                density="compact"
+                :href="`tel:${lead.phone}`"
+                icon="mdi-phone"
+                size="small"
+                variant="text"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Any member can write to the rest of the committee; pinned to the bottom so it lines up across cards -->
+        <template v-if="membersMailto">
+          <v-divider />
+
+          <div class="committee-footer">
+            <v-btn
+              density="compact"
+              :href="membersMailto"
+              prepend-icon="mdi-email-multiple"
+              size="small"
+              variant="text"
+            >
+              {{ $i18n('dashboard.emailCommitteeMembers') }}
+            </v-btn>
+          </div>
+        </template>
       </v-card>
     </div>
   </div>
@@ -120,7 +130,7 @@
 <script setup>
   import { computed } from 'vue'
   import { useTranslate } from '@/composables/useTranslate'
-  import { CHAIR_ROLES } from '@/config/committees'
+  import { LEAD_ROLES } from '@/config/committees'
   import { ENTITY_STYLES } from '@/config/entities'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
@@ -149,8 +159,8 @@
     .toSorted((a, b) => a.name.localeCompare(b.name))
     .map(committee => {
       const role = committee.members.find(m => myIds.value.has(m.memberId)).role
-      const chairs = committee.members
-        .filter(m => CHAIR_ROLES.includes(m.role))
+      const leads = committee.members
+        .filter(m => LEAD_ROLES.includes(m.role))
         .map(m => {
           const person = memberPerson(m)
           return person && { person, isMe: myIds.value.has(m.memberId) }
@@ -159,8 +169,8 @@
       return {
         committee,
         role,
-        chairs,
-        membersMailto: CHAIR_ROLES.includes(role) ? mailtoMembers(committee) : null,
+        leads,
+        membersMailto: mailtoMembers(committee),
       }
     }),
   )
@@ -183,37 +193,53 @@
   gap: 12px;
 }
 
-/* The name heads the card in the same blue band as a class card, and opens the committees page at this committee */
+/* Same blue band as a class card */
 .committee-header {
-  display: block;
-  padding: 8px 16px;
+  gap: 2px;
+  padding: 4px 8px 4px 16px;
+  min-height: 40px;
+}
+
+.committee-name {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
+  color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.committee-header:hover {
+.committee-name:hover {
   text-decoration: underline;
 }
 
 .committee-body {
-  gap: 4px 16px;
-  padding: 6px 12px 6px 16px;
+  padding: 10px 8px 10px 16px;
   font-size: 0.8125rem;
 }
 
-/* Shortcuts get room around them so each is easy to tap */
-.contact-button {
-  margin-inline-start: 14px;
+.leads {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
 }
 
-/* The committee's shortcuts are spaced like a person's */
-.channels .v-btn + .v-btn {
-  margin-inline-start: 14px;
-}
-
-/* A name and its shortcuts stay together when the line wraps */
-.contact {
+/* The name takes the room, so shortcuts line up on the right from one row to the next */
+.lead-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Lined up with the card's text */
+.committee-footer {
+  padding: 4px 8px;
+}
+
+/* Shortcuts get room around them so each is easy to tap */
+.v-btn--icon + .v-btn--icon {
+  margin-inline-start: 6px;
 }
 </style>

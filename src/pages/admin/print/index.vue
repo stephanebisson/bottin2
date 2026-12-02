@@ -77,7 +77,7 @@
 
 <script setup>
   import { computed, onMounted, ref } from 'vue'
-  import { FEVES_COMMITTEE_ID, getCommitteeRoles } from '@/config/committees'
+  import { FEVES_COMMITTEE_ID, getCommitteeRoles, LEAD_ROLES } from '@/config/committees'
   import { SCHOOL_LOCATION } from '@/config/school'
   import { SDG_INFO } from '@/config/sdg'
   import { GROUP_DISPLAY_NAMES, GROUP_SUBGROUP_MAPPING, STAFF_GROUPS, SUBGROUP_DISPLAY_NAMES } from '@/config/staffGroups'
@@ -209,7 +209,7 @@
                   fullName: parentMatch.fullName,
                   phone: parentMatch.phone,
                   memberType: 'parent',
-                  isPorteParole: member.role?.toLowerCase() === 'porte-parole',
+                  isLead: LEAD_ROLES.includes(member.role),
                 }
               }
 
@@ -224,7 +224,7 @@
                   fullName: staffMatch.fullName,
                   phone: staffMatch.phone,
                   memberType: 'staff',
-                  isPorteParole: member.role?.toLowerCase() === 'porte-parole',
+                  isLead: LEAD_ROLES.includes(member.role),
                 }
               }
 
@@ -239,7 +239,7 @@
                   fullName: `${studentMatch.first_name} ${studentMatch.last_name}`,
                   phone: null,
                   memberType: 'student',
-                  isPorteParole: false,
+                  isLead: false,
                 }
               }
 
@@ -255,7 +255,7 @@
             fullName: `[${member.memberId}]`,
             phone: null,
             memberType: 'unknown',
-            isPorteParole: member.role?.toLowerCase() === 'porte-parole',
+            isLead: LEAD_ROLES.includes(member.role),
           }
         })
         .toSorted((a, b) => {

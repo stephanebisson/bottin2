@@ -13,7 +13,7 @@
 
       <v-chip
         v-if="showRole && role"
-        :color="CHAIR_ROLES.includes(role) ? 'primary' : 'grey'"
+        :color="LEAD_ROLES.includes(role) ? 'primary' : 'grey'"
         size="x-small"
         variant="outlined"
       >
@@ -87,7 +87,7 @@
   import { computed } from 'vue'
   import HighlightedText from '@/components/HighlightedText.vue'
   import { useTranslate } from '@/composables/useTranslate'
-  import { CHAIR_ROLES } from '@/config/committees'
+  import { LEAD_ROLES } from '@/config/committees'
   import { getInterestNames } from '@/config/interests'
   import { getRoleDisplay } from '@/utils/committeeRoleHelpers'
 
