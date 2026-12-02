@@ -238,6 +238,9 @@
                   email: null,
                   fullName: `${studentMatch.first_name} ${studentMatch.last_name}`,
                   phone: null,
+                  level: studentMatch.level,
+                  className: studentMatch.className,
+                  teacherFirstName: getTeacherFirstName(studentMatch),
                   memberType: 'student',
                   isLead: false,
                 }
@@ -259,9 +262,22 @@
           }
         })
         .toSorted((a, b) => {
-          // First sort by member type (parents, then staff, then students, unknown last)
+          // Leads (chairs, porte-parole, liaisons) first, in their role order, then by name
+          if (a.isLead !== b.isLead) return a.isLead ? -1 : 1
+          if (a.isLead) {
+            const byRole = LEAD_ROLES.indexOf(a.role) - LEAD_ROLES.indexOf(b.role)
+            return byRole === 0 ? a.fullName.localeCompare(b.fullName) : byRole
+          }
+          // Then by member type (parents, then staff, then students, unknown last)
           if (a.memberType !== b.memberType) {
             return MEMBER_TYPE_ORDER.indexOf(a.memberType) - MEMBER_TYPE_ORDER.indexOf(b.memberType)
+          }
+          // Students (fèves) by class (keeps classes together), then level, then name
+          if (a.memberType === 'student') {
+            const byClass = (a.className || '\uFFFF').localeCompare(b.className || '\uFFFF')
+            if (byClass !== 0) return byClass
+            const byLevel = (Number(a.level) || 99) - (Number(b.level) || 99)
+            if (byLevel !== 0) return byLevel
           }
           // Then sort by name within the same member type
           return a.fullName.localeCompare(b.fullName)

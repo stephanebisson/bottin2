@@ -16,13 +16,21 @@
               {{ member.fullName }}
             </td>
 
-            <td class="phone-cell">
-              {{ formatPhoneForDisplay(member.phone) || '' }}
+            <!-- Students (fèves): level and teacher instead of phone and email -->
+            <td v-if="member.memberType === 'student'" class="student-class-cell" colspan="2">
+              <template v-if="member.level">{{ member.level }}<sup>{{ Number(member.level) === 1 ? 're' : 'e' }}</sup></template>
+              {{ member.teacherFirstName }}
             </td>
 
-            <td class="email-cell">
-              <PrintEmail :email="member.email || ''" :one-line="compact" />
-            </td>
+            <template v-else>
+              <td class="phone-cell">
+                {{ formatPhoneForDisplay(member.phone) || '' }}
+              </td>
+
+              <td class="email-cell">
+                <PrintEmail :email="member.email || ''" :one-line="compact" />
+              </td>
+            </template>
           </tr>
         </template>
       </template>
@@ -34,13 +42,21 @@
             {{ member.fullName }}
           </td>
 
-          <td class="phone-cell">
-            {{ formatPhoneForDisplay(member.phone) || '' }}
+          <!-- Students (fèves): level and teacher instead of phone and email -->
+          <td v-if="member.memberType === 'student'" class="student-class-cell" colspan="2">
+            <template v-if="member.level">{{ member.level }}<sup>{{ Number(member.level) === 1 ? 're' : 'e' }}</sup></template>
+            {{ member.teacherFirstName }}
           </td>
 
-          <td class="email-cell">
-            <PrintEmail :email="member.email || ''" :one-line="compact" />
-          </td>
+          <template v-else>
+            <td class="phone-cell">
+              {{ formatPhoneForDisplay(member.phone) || '' }}
+            </td>
+
+            <td class="email-cell">
+              <PrintEmail :email="member.email || ''" :one-line="compact" />
+            </td>
+          </template>
         </tr>
       </template>
     </tbody>
@@ -154,6 +170,10 @@
 .committee-table-compact td {
   padding: 0.25rem 0.35rem;
   vertical-align: top;
+}
+
+.student-class-cell {
+  white-space: nowrap;
 }
 
 .member-bold {
