@@ -57,18 +57,12 @@
     <!-- Parents Alphabetical List -->
     <ParentsListPages :parents="parentsWithChildren" />
 
-    <!-- Référentiel -->
-    <Referentiel />
-
-    <!-- Implication -->
-    <Implication />
-
-    <!-- FAQ (2 pages) -->
-    <FAQ1 />
-    <FAQ2 />
-
     <!-- Schedule -->
     <Schedule />
+
+    <!-- Notes (2 pages: pad the booklet to a multiple of 4 pages) -->
+    <NotesPage />
+    <NotesPage />
 
     <!-- Back Page -->
     <BackPage />
@@ -89,11 +83,8 @@
   import CommitteesPages from './CommitteesPages.vue'
   import CssdmPage from './CssdmPage.vue'
   import FamiliesPages from './FamiliesPages.vue'
-  import FAQ1 from './FAQ1.vue'
-  import FAQ2 from './FAQ2.vue'
-  import Implication from './Implication.vue'
+  import NotesPage from './NotesPage.vue'
   import ParentsListPages from './ParentsListPages.vue'
-  import Referentiel from './Referentiel.vue'
   import Schedule from './Schedule.vue'
   import StaffSection from './StaffSection.vue'
   import TableOfContents from './TableOfContents.vue'

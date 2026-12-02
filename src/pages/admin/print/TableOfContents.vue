@@ -34,9 +34,6 @@
     { section: 'section-classes-56', label: 'Liste des classes (5<sup>e</sup>-6<sup>e</sup>)' },
     { section: 'section-families', label: 'Liste alphabétique des élèves' },
     { section: 'section-parents', label: 'Liste alphabétique des parents' },
-    { section: 'section-referentiel', label: 'Référentiel pédagogique' },
-    { section: 'section-implication', label: 'L\'implication parentale' },
-    { section: 'section-faq1', label: 'Trucs et astuces pour les périodes de coéducation' },
     { section: 'section-schedule', label: 'Horaire' },
   ]
 </script>
