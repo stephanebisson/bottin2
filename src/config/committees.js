@@ -43,6 +43,8 @@ export const COMMITTEE_ROLES = {
     'Membre non votant direction',
   ],
   'Fondation': [
+    'Président',
+    'Présidente',
     'Co-président',
     'Co-présidente',
     'Vice-président',
