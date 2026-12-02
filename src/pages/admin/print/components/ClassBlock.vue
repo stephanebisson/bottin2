@@ -160,4 +160,10 @@
 .feves-icon {
   vertical-align: -0.15em;
 }
+
+/* Breathing room between the name and its icons */
+.student-item :deep(.rep-icon),
+.student-item .feves-icon {
+  margin-left: 0.2em;
+}
 </style>
