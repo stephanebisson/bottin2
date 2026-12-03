@@ -911,7 +911,13 @@
     "youWin2048": "You won!",
     "gameOver": "Game over!",
     "useArrows": "Use arrow keys or swipe",
-    "continue": "Continue"
+    "continue": "Continue",
+    "orbite": "Orbite",
+    "orbiteTagline": "Change direction, avoid the spikes, grab the stars.",
+    "orbiteStart": "Tap to start",
+    "orbiteRetry": "Tap to play again",
+    "orbiteNewBest": "New best!",
+    "orbiteHint": "Tap, click or press Space"
   },
   "pwa": {
     "updateAvailable": "A new version is available",

@@ -28,9 +28,19 @@
         <Game2048Card />
       </v-col>
 
+      <!-- Orbite -->
+      <v-col
+        class="d-flex"
+        cols="12"
+        md="4"
+        sm="6"
+      >
+        <OrbiteCard />
+      </v-col>
+
       <!-- Placeholder for future games -->
       <v-col
-        v-for="n in 4"
+        v-for="n in 3"
         :key="n"
         class="d-flex"
         cols="12"
@@ -56,6 +66,7 @@
 <script setup>
   import TicTacToeCard from '@/components/TicTacToeCard.vue'
   import Game2048Card from '@/games/2048/Game2048Card.vue'
+  import OrbiteCard from '@/games/orbite/OrbiteCard.vue'
 
   definePage({ meta: { titleKey: 'games.title' } })
 </script>

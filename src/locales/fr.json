@@ -918,7 +918,13 @@
     "youWin2048": "Vous avez gagné!",
     "gameOver": "Partie terminée!",
     "useArrows": "Utilisez les flèches ou glissez",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "orbite": "Orbite",
+    "orbiteTagline": "Changez de sens, évitez les pics, attrapez les étoiles.",
+    "orbiteStart": "Touchez pour commencer",
+    "orbiteRetry": "Touchez pour rejouer",
+    "orbiteNewBest": "Nouveau record!",
+    "orbiteHint": "Touchez, cliquez ou appuyez sur Espace"
   },
   "pwa": {
     "updateAvailable": "Une nouvelle version est disponible",
