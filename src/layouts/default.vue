@@ -40,9 +40,6 @@
   import AppFooter from '@/components/AppFooter.vue'
   import NavigationDrawer from '@/components/NavigationDrawer.vue'
   import { usePullToRefresh } from '@/composables/usePullToRefresh'
-  import { useFirebaseDataStore } from '@/stores/firebaseData'
-
-  const firebaseStore = useFirebaseDataStore()
 
   const { mobile } = useDisplay()
   const route = useRoute()
@@ -62,21 +59,24 @@
   // On desktop: closed for update pages, open for other pages
   const drawer = ref(mobile.value ? false : !isUpdatePage.value)
 
-  // Global refresh handler
-  async function handleRefresh () {
-    try {
-      // Force refresh all DTO data (bypasses cache)
-      await firebaseStore.loadAllDTOData(true)
-    } catch (error) {
-      console.error('Pull-to-refresh: Error refreshing data', error)
-    }
+  // Installed as an app (home screen): the phone offers no pull-to-refresh of its own there.
+  // In a browser tab the browser's own pull-to-refresh already reloads the page.
+  const isInstalledApp = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true
+
+  // Reload the whole page: picks up a newly deployed version of the app as well as fresh data
+  // (index.html is served no-cache and there is no service worker caching)
+  function handleRefresh () {
+    window.location.reload()
+    // Keep the spinner going until the page unloads
+    return new Promise(() => {})
   }
 
   // Pull-to-refresh functionality
   const { isRefreshing, pullDistance, isPulling } = usePullToRefresh(handleRefresh, {
     threshold: 80,
     maxPull: 120,
-    disabled: isPrintPage.value,
+    disabled: isPrintPage.value || !isInstalledApp,
   })
 
   // Watch for mobile state changes and adjust drawer accordingly
@@ -103,7 +103,7 @@
   /* Pull-to-refresh indicator */
   .pull-refresh-indicator {
     position: fixed;
-    top: 16px;
+    top: calc(16px + env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%);
     z-index: 1000;
