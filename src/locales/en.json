@@ -892,9 +892,7 @@
   },
   "games": {
     "title": "Games",
-    "subtitle": "Take a break and have some fun!",
-    "comingSoon": "Coming soon",
-    "moreGames": "More games on the way…"
+    "subtitle": "Take a break and have some fun!"
   },
   "easterEgg": {
     "ticTacToe": "Tic-Tac-Toe",
@@ -917,7 +915,12 @@
     "orbiteStart": "Tap to start",
     "orbiteRetry": "Tap to play again",
     "orbiteNewBest": "New best!",
-    "orbiteHint": "Tap, click or press Space"
+    "orbiteHint": "Tap, click or press Space",
+    "sliding": "Sliding puzzle",
+    "slidingTagline": "Slide the tiles to put the school logo back together.",
+    "slidingMoves": "Moves",
+    "slidingSolved": "Solved in $1 moves!",
+    "slidingPeek": "Peek"
   },
   "pwa": {
     "updateAvailable": "A new version is available",

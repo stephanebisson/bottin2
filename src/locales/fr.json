@@ -899,9 +899,7 @@
   },
   "games": {
     "title": "Jeux",
-    "subtitle": "Prenez une pause et amusez-vous!",
-    "comingSoon": "Bientôt disponible",
-    "moreGames": "Plus de jeux à venir…"
+    "subtitle": "Prenez une pause et amusez-vous!"
   },
   "easterEgg": {
     "ticTacToe": "Tic-Tac-Toe",
@@ -924,7 +922,12 @@
     "orbiteStart": "Touchez pour commencer",
     "orbiteRetry": "Touchez pour rejouer",
     "orbiteNewBest": "Nouveau record!",
-    "orbiteHint": "Touchez, cliquez ou appuyez sur Espace"
+    "orbiteHint": "Touchez, cliquez ou appuyez sur Espace",
+    "sliding": "Puzzle glissant",
+    "slidingTagline": "Faites glisser les tuiles pour reconstituer le logo de l'école.",
+    "slidingMoves": "Coups",
+    "slidingSolved": "Résolu en $1 coups!",
+    "slidingPeek": "Aperçu"
   },
   "pwa": {
     "updateAvailable": "Une nouvelle version est disponible",
