@@ -95,9 +95,9 @@
 </script>
 
 <style scoped>
-  /* Add padding to account for fixed app bar */
+  /* Add padding to account for fixed app bar, which also covers the status bar on notched devices */
   .main-content {
-    padding-top: 64px !important;
+    padding-top: calc(64px + env(safe-area-inset-top)) !important;
   }
 
   /* Pull-to-refresh indicator */

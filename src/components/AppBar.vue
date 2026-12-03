@@ -186,6 +186,9 @@
     left: 0;
     right: 0;
     z-index: 1000;
+    /* Extend under the status bar on notched devices (viewport-fit=cover);
+       layouts/default.vue offsets the page content by the same inset */
+    padding-top: env(safe-area-inset-top);
   }
 
   /* Native mobile app styling */
@@ -193,7 +196,6 @@
     /* Support safe areas for notched devices (iPhone X+, etc) */
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
-    padding-top: env(safe-area-inset-top);
   }
 
   /* App title takes the room the buttons leave, and ellipsizes only when that runs out */
