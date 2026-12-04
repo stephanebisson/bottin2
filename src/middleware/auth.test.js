@@ -85,6 +85,11 @@ describe('authMiddleware', () => {
       expect(await authMiddleware.redirectIfAuth(route('/auth'))).toBe('/')
     })
 
+    test('signed in: a redirect off the site goes home instead', async () => {
+      setAuth({ authenticated: true, verified: true })
+      expect(await authMiddleware.redirectIfAuth(route('/auth?redirect=//example.com', { redirect: '//example.com' }))).toBe('/')
+    })
+
     test('signed in, not verified: stays on the auth page', async () => {
       setAuth({ authenticated: true })
       expect(await authMiddleware.redirectIfAuth(route('/auth'))).toBeUndefined()

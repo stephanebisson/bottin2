@@ -70,10 +70,11 @@
 
 <script setup>
   import { ref } from 'vue'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
   import { useAuthErrors } from '@/composables/useAuthErrors'
   import { useTranslate } from '@/composables/useTranslate'
   import { useAuthStore } from '@/stores/auth'
+  import { safeRedirectPath } from '@/utils/url'
 
   defineEmits(['show-reset'])
 
@@ -82,6 +83,7 @@
     initialEmail: { type: String, default: '' },
   })
 
+  const route = useRoute()
   const router = useRouter()
   const authStore = useAuthStore()
 
@@ -113,8 +115,8 @@
     try {
       await authStore.login(email.value, password.value)
 
-      // Redirect to home page after successful login
-      router.push('/')
+      // Go to the page that sent the user here (?redirect=), or home
+      router.push(safeRedirectPath(route.query.redirect))
     } catch (error) {
       // Check if error is due to unverified email
       if (error.message === 'EMAIL_NOT_VERIFIED') {

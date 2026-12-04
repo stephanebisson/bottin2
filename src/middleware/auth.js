@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/auth'
+import { safeRedirectPath } from '@/utils/url'
 
 /**
  * Authentication middleware for route protection
@@ -88,8 +89,8 @@ export const authMiddleware = {
         return
       }
 
-      // Check if there's a redirect query parameter
-      return to.query.redirect || '/' // User is authenticated, redirect to intended page or home
+      // User is authenticated, go to the intended page (the redirect query) or home
+      return safeRedirectPath(to.query.redirect)
     }
     // User is not authenticated, proceed to auth page
   },

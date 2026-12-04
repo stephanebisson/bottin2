@@ -11,3 +11,17 @@ export function ensureHttps (url) {
   }
   return `https://${urlStr}`
 }
+
+/**
+ * Where to go after signing in: the ?redirect= query if it is a path inside the app, else home.
+ * Rejects anything that could leave the site ("//host", "/\host", "https://…") or loop back to /auth.
+ */
+export function safeRedirectPath (redirect) {
+  if (typeof redirect !== 'string' || !redirect.startsWith('/') || /^\/[/\\]/.test(redirect)) {
+    return '/'
+  }
+  if (redirect === '/auth' || redirect.startsWith('/auth?') || redirect.startsWith('/auth/')) {
+    return '/'
+  }
+  return redirect
+}
