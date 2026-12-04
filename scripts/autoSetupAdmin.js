@@ -12,7 +12,9 @@
  * - Runs silently and only shows errors or success messages
  */
 
-import admin from 'firebase-admin'
+import { getApps, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 // 🔧 CONFIGURE YOUR ADMIN EMAIL HERE
 const ADMIN_EMAIL = 'stephane.c.bisson@gmail.com' // Change this to your email
@@ -37,8 +39,8 @@ async function autoSetupAdmin () {
     process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
 
     // Initialize Firebase Admin for emulator
-    if (admin.apps.length === 0) {
-      admin.initializeApp({
+    if (getApps().length === 0) {
+      initializeApp({
         projectId: 'bottin2-3b41d',
       })
     }
@@ -50,7 +52,7 @@ async function autoSetupAdmin () {
     let isAlreadyAdmin = false
 
     try {
-      const user = await admin.auth().getUserByEmail(ADMIN_EMAIL)
+      const user = await getAuth().getUserByEmail(ADMIN_EMAIL)
       userExists = true
       isAlreadyAdmin = !!user.customClaims?.admin
 
@@ -73,12 +75,12 @@ async function autoSetupAdmin () {
     let user
 
     if (userExists) {
-      user = await admin.auth().getUserByEmail(ADMIN_EMAIL)
+      user = await getAuth().getUserByEmail(ADMIN_EMAIL)
     } else {
       console.log('👤 Creating user account with password...')
 
       try {
-        user = await admin.auth().createUser({
+        user = await getAuth().createUser({
           email: ADMIN_EMAIL,
           password: ADMIN_PASSWORD,
           displayName: 'Admin User',
@@ -89,7 +91,7 @@ async function autoSetupAdmin () {
       } catch (error) {
         if (error.code === 'auth/email-already-exists') {
           // User was created between our check and now, get the existing user
-          user = await admin.auth().getUserByEmail(ADMIN_EMAIL)
+          user = await getAuth().getUserByEmail(ADMIN_EMAIL)
           console.log('✅ Found existing user:', user.email)
         } else {
           throw error
@@ -100,7 +102,7 @@ async function autoSetupAdmin () {
     // Grant admin privileges
     console.log('🔐 Setting admin privileges...')
 
-    await admin.auth().setCustomUserClaims(user.uid, {
+    await getAuth().setCustomUserClaims(user.uid, {
       admin: true,
       adminSetAt: new Date().toISOString(),
       adminSetBy: 'AUTO_SETUP_SCRIPT',
@@ -110,14 +112,14 @@ async function autoSetupAdmin () {
     console.log('🎯 Admin claims set successfully!')
 
     // Log the admin creation
-    const db = admin.firestore()
+    const db = getFirestore()
     await db.collection('adminLogs').add({
       targetUid: user.uid,
       targetEmail: user.email,
       action: 'ADMIN_GRANTED',
       performedBy: 'AUTO_SETUP_SCRIPT',
       performedByEmail: 'auto-setup@development',
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       metadata: {
         scriptVersion: '1.0.0',
         method: 'auto-development-setup',

@@ -25,7 +25,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import admin from 'firebase-admin'
+import { cert, deleteApp, getApp, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -51,7 +52,7 @@ if (isEmulator) {
     process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
   }
 
-  admin.initializeApp({
+  initializeApp({
     projectId: 'bottin2-3b41d',
   })
 
@@ -70,8 +71,8 @@ if (isEmulator) {
 
   const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'))
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     projectId: serviceAccount.project_id,
   })
 
@@ -90,7 +91,7 @@ async function listUsers () {
 
     // Fetch all users (pagination)
     do {
-      const listUsersResult = await admin.auth().listUsers(1000, pageToken)
+      const listUsersResult = await getAuth().listUsers(1000, pageToken)
       users.push(...listUsersResult.users)
       pageToken = listUsersResult.pageToken
     } while (pageToken)
@@ -186,7 +187,7 @@ async function listUsers () {
     process.exit(1)
   } finally {
     // Clean up
-    await admin.app().delete()
+    await deleteApp(getApp())
   }
 }
 

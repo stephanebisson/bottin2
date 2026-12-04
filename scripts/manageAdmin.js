@@ -25,7 +25,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import admin from 'firebase-admin'
+import { cert, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -46,7 +48,7 @@ if (isEmulator) {
     process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
   }
 
-  admin.initializeApp({
+  initializeApp({
     projectId: 'bottin2-3b41d', // Replace with your actual project ID
   })
 
@@ -65,8 +67,8 @@ if (isEmulator) {
 
   const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'))
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     projectId: serviceAccount.project_id,
   })
 
@@ -83,14 +85,14 @@ async function grantAdmin (email) {
     // Try to find user by email
     let user
     try {
-      user = await admin.auth().getUserByEmail(email)
+      user = await getAuth().getUserByEmail(email)
       console.log('✅ Found existing user:', user.email)
     } catch (error) {
       if (error.code === 'auth/user-not-found') {
         console.log('🔧 User not found, creating new user...')
 
         // Create the user
-        user = await admin.auth().createUser({
+        user = await getAuth().createUser({
           email,
           displayName: 'Admin User',
           emailVerified: true,
@@ -103,14 +105,14 @@ async function grantAdmin (email) {
     }
 
     // Check if user is already admin
-    const existingUser = await admin.auth().getUser(user.uid)
+    const existingUser = await getAuth().getUser(user.uid)
     if (existingUser.customClaims?.admin) {
       console.log('⚠️  User is already an admin')
       return
     }
 
     // Set admin custom claims
-    await admin.auth().setCustomUserClaims(user.uid, {
+    await getAuth().setCustomUserClaims(user.uid, {
       admin: true,
       adminSetAt: new Date().toISOString(),
       adminSetBy: 'SCRIPT_ADMIN_MANAGER',
@@ -120,14 +122,14 @@ async function grantAdmin (email) {
     console.log('🎯 Admin claims set successfully!')
 
     // Log the admin creation
-    const db = admin.firestore()
+    const db = getFirestore()
     await db.collection('adminLogs').add({
       targetUid: user.uid,
       targetEmail: user.email,
       action: 'ADMIN_GRANTED',
       performedBy: 'SCRIPT',
       performedByEmail: 'script@admin-manager',
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       metadata: {
         scriptVersion: '1.0.0',
         method: 'direct-script',
@@ -161,7 +163,7 @@ async function revokeAdmin (email) {
 
     let user
     try {
-      user = await admin.auth().getUserByEmail(email)
+      user = await getAuth().getUserByEmail(email)
       console.log('✅ Found user:', user.email)
     } catch (error) {
       if (error.code === 'auth/user-not-found') {
@@ -173,7 +175,7 @@ async function revokeAdmin (email) {
     }
 
     // Check if user is admin
-    const existingUser = await admin.auth().getUser(user.uid)
+    const existingUser = await getAuth().getUser(user.uid)
     if (!existingUser.customClaims?.admin) {
       console.log('⚠️  User is not an admin')
       return
@@ -185,19 +187,19 @@ async function revokeAdmin (email) {
     updatedClaims.adminRevokedAt = new Date().toISOString()
     updatedClaims.adminRevokedBy = 'SCRIPT_ADMIN_MANAGER'
 
-    await admin.auth().setCustomUserClaims(user.uid, updatedClaims)
+    await getAuth().setCustomUserClaims(user.uid, updatedClaims)
 
     console.log('🎯 Admin claims revoked successfully!')
 
     // Log the admin revocation
-    const db = admin.firestore()
+    const db = getFirestore()
     await db.collection('adminLogs').add({
       targetUid: user.uid,
       targetEmail: user.email,
       action: 'ADMIN_REVOKED',
       performedBy: 'SCRIPT',
       performedByEmail: 'script@admin-manager',
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       metadata: {
         scriptVersion: '1.0.0',
         method: 'direct-script',
@@ -225,7 +227,7 @@ async function listAdmins () {
     let nextPageToken
 
     do {
-      const listUsersResult = await admin.auth().listUsers(1000, nextPageToken)
+      const listUsersResult = await getAuth().listUsers(1000, nextPageToken)
 
       for (const user of listUsersResult.users) {
         if (user.customClaims?.admin) {
@@ -274,7 +276,7 @@ async function checkStatus (email) {
 
     let user
     try {
-      user = await admin.auth().getUserByEmail(email)
+      user = await getAuth().getUserByEmail(email)
     } catch (error) {
       if (error.code === 'auth/user-not-found') {
         console.log('❌ User not found')

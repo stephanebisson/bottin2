@@ -16,7 +16,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import admin from 'firebase-admin'
+import { cert, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -37,7 +39,7 @@ if (isEmulator) {
     process.env.FIRESTORE_EMULATOR_HOST = 'localhost:8080'
   }
 
-  admin.initializeApp({
+  initializeApp({
     projectId: 'bottin2-3b41d', // Replace with your actual project ID
   })
 
@@ -56,8 +58,8 @@ if (isEmulator) {
 
   const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'))
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
+  initializeApp({
+    credential: cert(serviceAccount),
     projectId: serviceAccount.project_id,
   })
 
@@ -82,14 +84,14 @@ async function createInitialAdmin (email) {
     // Try to find user by email
     let user
     try {
-      user = await admin.auth().getUserByEmail(email)
+      user = await getAuth().getUserByEmail(email)
       console.log('✅ Found existing user:', user.email)
     } catch (error) {
       if (error.code === 'auth/user-not-found') {
         console.log('🔧 User not found, creating new user...')
 
         // Create the user
-        user = await admin.auth().createUser({
+        user = await getAuth().createUser({
           email,
           displayName: 'Initial Admin',
           emailVerified: true,
@@ -102,7 +104,7 @@ async function createInitialAdmin (email) {
     }
 
     // Set admin custom claims
-    await admin.auth().setCustomUserClaims(user.uid, {
+    await getAuth().setCustomUserClaims(user.uid, {
       admin: true,
       adminSetAt: new Date().toISOString(),
       adminSetBy: 'SYSTEM_INITIAL_SETUP',
@@ -112,14 +114,14 @@ async function createInitialAdmin (email) {
     console.log('🎯 Admin claims set successfully!')
 
     // Log the admin creation
-    const db = admin.firestore()
+    const db = getFirestore()
     await db.collection('adminLogs').add({
       targetUid: user.uid,
       targetEmail: user.email,
       action: 'INITIAL_ADMIN_CREATED',
       performedBy: 'SYSTEM',
       performedByEmail: 'system@initial-setup',
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       metadata: {
         initialSetup: true,
         scriptVersion: '1.0.0',
@@ -158,7 +160,7 @@ async function findExistingAdmins () {
   let nextPageToken
 
   do {
-    const listUsersResult = await admin.auth().listUsers(1000, nextPageToken)
+    const listUsersResult = await getAuth().listUsers(1000, nextPageToken)
 
     for (const user of listUsersResult.users) {
       if (user.customClaims?.admin) {
