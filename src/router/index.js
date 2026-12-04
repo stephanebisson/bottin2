@@ -38,35 +38,28 @@ router.onError((err, to) => {
 })
 
 // Global navigation guards for authentication
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async to => {
   // Always initialize auth first
-  await authMiddleware.initializeAuth(to, from, () => {})
+  await authMiddleware.initializeAuth()
 
   // Admin pages require the admin claim
   if (to.path === '/admin' || to.path.startsWith('/admin/')) {
-    return authMiddleware.requireAdmin(to, from, next)
+    return authMiddleware.requireAdmin(to)
   }
 
   // Check if route requires authentication
   const requiresAuth = routeConfig.protected.includes(to.path)
 
   if (requiresAuth) {
-    return authMiddleware.requireAuth(to, from, next)
+    return authMiddleware.requireAuth(to)
   }
 
   // Check if route should redirect authenticated users
   if (routeConfig.public.includes(to.path)) {
-    return authMiddleware.redirectIfAuth(to, from, next)
+    return authMiddleware.redirectIfAuth(to)
   }
 
-  // Check if route is completely open (no auth required)
-  const isOpenRoute = routeConfig.open.some(openPath => to.path.startsWith(openPath))
-  if (isOpenRoute) {
-    return next()
-  }
-
-  // No special auth requirements, proceed
-  next()
+  // Open routes (routeConfig.open) and routes with no special auth requirements proceed
 })
 
 // Data loading is now handled centrally in App.vue on mount

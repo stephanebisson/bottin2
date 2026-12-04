@@ -124,26 +124,28 @@
   }
 
   const showLeaveDialog = ref(false)
-  let pendingNext = null
+  let resolveLeave = null
 
-  onBeforeRouteLeave((to, from, next) => {
+  // Unsaved changes: hold the navigation until the dialog answers (true leaves, false stays)
+  onBeforeRouteLeave(() => {
     if (!hasChanges.value) {
-      next()
       return
     }
-    pendingNext = next
     showLeaveDialog.value = true
+    return new Promise(resolve => {
+      resolveLeave = resolve
+    })
   })
 
   function confirmLeave () {
     showLeaveDialog.value = false
-    pendingNext?.()
-    pendingNext = null
+    resolveLeave?.(true)
+    resolveLeave = null
   }
 
   function cancelLeave () {
     showLeaveDialog.value = false
-    pendingNext?.(false)
-    pendingNext = null
+    resolveLeave?.(false)
+    resolveLeave = null
   }
 </script>

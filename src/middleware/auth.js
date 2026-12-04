@@ -7,8 +7,9 @@ export const authMiddleware = {
   /**
    * Middleware to require authentication
    * Redirects to auth page if user is not authenticated
+   * Guards return the navigation result: undefined proceeds, a location redirects
    */
-  requireAuth: async (to, from, next) => {
+  requireAuth: async to => {
     const authStore = useAuthStore()
 
     // Wait for auth initialization if not already done
@@ -19,16 +20,14 @@ export const authMiddleware = {
     if (authStore.isAuthenticated) {
       // Check if email is verified
       if (!authStore.isEmailVerified) {
-        next('/email-verification-required?blocked=true')
-        return
+        return '/email-verification-required?blocked=true'
       }
-      next() // User is authenticated and verified, proceed
-    } else {
-      // User is not authenticated, redirect to auth page
-      next({
-        path: '/auth',
-        query: { redirect: to.fullPath }, // Save intended destination
-      })
+      return // User is authenticated and verified, proceed
+    }
+    // User is not authenticated, redirect to auth page
+    return {
+      path: '/auth',
+      query: { redirect: to.fullPath }, // Save intended destination
     }
   },
 
@@ -36,7 +35,7 @@ export const authMiddleware = {
    * Middleware for admin pages: requireAuth, then the admin claim.
    * Non-admins go to the home page.
    */
-  requireAdmin: async (to, from, next) => {
+  requireAdmin: async to => {
     const authStore = useAuthStore()
 
     if (!authStore.isInitialized) {
@@ -44,7 +43,7 @@ export const authMiddleware = {
     }
 
     if (!authStore.isAuthenticated || !authStore.isEmailVerified) {
-      return authMiddleware.requireAuth(to, from, next)
+      return authMiddleware.requireAuth(to)
     }
 
     // A claim granted since sign-in is only in a refreshed token
@@ -52,14 +51,14 @@ export const authMiddleware = {
       await authStore.refreshAdminStatus(true)
     }
 
-    next(authStore.isAdmin ? undefined : '/')
+    return authStore.isAdmin ? undefined : '/'
   },
 
   /**
    * Middleware to redirect authenticated users away from auth pages
    * Redirects to home if user is already authenticated
    */
-  redirectIfAuth: async (to, from, next) => {
+  redirectIfAuth: async to => {
     const authStore = useAuthStore()
 
     // Wait for auth initialization if not already done
@@ -71,7 +70,6 @@ export const authMiddleware = {
     const hasActionCode = to.query.mode && to.query.oobCode
     if (hasActionCode) {
       // Allow access to auth page to process the action code
-      next()
       return
     }
 
@@ -79,7 +77,6 @@ export const authMiddleware = {
     const showingVerifiedSuccess = to.query.emailVerified === 'true'
     if (showingVerifiedSuccess) {
       // Allow access to show the success message
-      next()
       return
     }
 
@@ -88,23 +85,20 @@ export const authMiddleware = {
       if (!authStore.isEmailVerified) {
         // User is authenticated but email not verified - let them access auth page
         // (they might be trying to resend verification email)
-        next()
         return
       }
 
       // Check if there's a redirect query parameter
-      const redirectPath = to.query.redirect || '/'
-      next(redirectPath) // User is authenticated, redirect to intended page or home
-    } else {
-      next() // User is not authenticated, proceed to auth page
+      return to.query.redirect || '/' // User is authenticated, redirect to intended page or home
     }
+    // User is not authenticated, proceed to auth page
   },
 
   /**
    * Global auth initialization middleware
    * Ensures auth state is initialized before any route navigation
    */
-  initializeAuth: async (to, from, next) => {
+  initializeAuth: async () => {
     const authStore = useAuthStore()
 
     // Initialize auth state if not already done
@@ -115,8 +109,6 @@ export const authMiddleware = {
         console.error('Failed to initialize auth:', error)
       }
     }
-
-    next()
   },
 }
 
