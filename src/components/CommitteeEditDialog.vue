@@ -115,15 +115,15 @@
               <v-col cols="12" md="6">
                 <v-autocomplete
                   v-model="newMemberId"
+                  v-model:search="userSearch"
                   clearable
                   item-title="label"
                   item-value="memberId"
                   :items="availableUsers"
                   :label="$i18n('committees.selectUser')"
-                  :loading="searchingUsers"
+                  no-filter
                   prepend-inner-icon="mdi-magnify"
                   variant="outlined"
-                  @update:search="searchUsers"
                 />
               </v-col>
 
@@ -188,7 +188,7 @@
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { getRoleDisplay } from '@/utils/committeeRoleHelpers'
   import { formatStudentTeacher } from '@/utils/gradeFormatter.js'
-  import { matchesSearch } from '@/utils/search'
+  import { normalizeText } from '@/utils/search'
 
   const props = defineProps({
     committee: {
@@ -213,14 +213,15 @@
   const showAddMember = ref(false)
   const newMemberId = ref('')
   const newMemberRole = ref('')
-  const availableUsers = ref([])
-  const searchingUsers = ref(false)
+  const userSearch = ref('')
+  // Parent emails by id, read once from the full records (the store's directory lacks unconfirmed ones)
+  const parentEmails = ref(new Map())
 
   // Only the fèves committee accepts student members
   const acceptsStudents = computed(() => props.committee.id === FEVES_COMMITTEE_ID)
 
   const newMemberIsStudent = computed(() =>
-    availableUsers.value.find(u => u.memberId === newMemberId.value)?.memberType === 'student',
+    candidates.value.find(u => u.memberId === newMemberId.value)?.memberType === 'student',
   )
 
   // Students can only be plain members
@@ -278,75 +279,65 @@
     }
   }
 
-  // Search for users (parents and staff)
-  async function searchUsers (query) {
-    if (!query || query.length < 2) {
-      availableUsers.value = []
-      return
+  // Everyone who can be added: parents, staff and, for the fèves, students.
+  // The committees page loads them all into the store.
+  const candidates = computed(() => {
+    const existingMemberIds = new Set(members.value.map(m => m.memberId))
+    const people = [
+      ...firebaseStore.parentsDTO.map(p => ({ person: p, memberType: 'parent' })),
+      ...firebaseStore.staffDTO.map(s => ({ person: s, memberType: 'staff' })),
+      ...(acceptsStudents.value ? firebaseStore.studentsDTO.map(s => ({ person: s, memberType: 'student' })) : []),
+    ]
+    return people
+      .filter(({ person }) => !existingMemberIds.has(person.id) && (person.first_name || person.last_name))
+      .map(({ person, memberType }) => {
+        const fullName = `${person.first_name || ''} ${person.last_name || ''}`.trim()
+        const email = memberType === 'student'
+          ? null
+          : (memberType === 'parent' && parentEmails.value.get(person.id)) || person.email || null
+        return {
+          memberId: person.id,
+          email,
+          fullName,
+          memberType,
+          person,
+          searchText: normalizeText(`${fullName} ${email || ''}`),
+        }
+      })
+  })
+
+  // Labels are built only for shown results (a student's needs their class)
+  function withLabel (user) {
+    if (user.memberType === 'student') {
+      const classLabel = formatStudentTeacher(user.person, firebaseStore.classes, firebaseStore.staffDTO, bananaI18n.locale)
+      return { ...user, classLabel, label: `${user.fullName} (${classLabel}) - ${bananaI18n.i18n('committees.student')}` }
     }
-
-    // Don't search if the query is the label of the selected item
-    if (query.includes(' - Parent') || query.includes(' - Staff') || availableUsers.value.some(u => u.label === query)) {
-      return
-    }
-
-    try {
-      searchingUsers.value = true
-
-      // Search in both parents and staff
-      const [parents, staff] = await Promise.all([
-        firebaseStore.searchParentsDTO(query),
-        firebaseStore.searchStaffDTO(query),
-      ])
-
-      // Students are searched in the store (loaded by the committees page)
-      const students = acceptsStudents.value
-        ? firebaseStore.studentsDTO.filter(s => matchesSearch(`${s.first_name} ${s.last_name}`, query))
-        : []
-
-      // Combine and format results
-      const allUsers = [
-        ...parents.map(p => ({
-          memberId: p.id, // Store the parent ID
-          email: p.email,
-          label: `${p.fullName} (${p.email}) - Parent`,
-          fullName: p.fullName,
-          memberType: 'parent',
-        })),
-        ...staff.map(s => ({
-          memberId: s.id, // Store the staff ID
-          email: s.email,
-          label: `${s.fullName} (${s.email}) - Staff`,
-          fullName: s.fullName,
-          memberType: 'staff',
-        })),
-        ...students.map(s => {
-          const classLabel = formatStudentTeacher(s, firebaseStore.classes, firebaseStore.staffDTO, bananaI18n.locale)
-          return {
-            memberId: s.id,
-            email: null,
-            label: `${s.first_name} ${s.last_name} (${classLabel}) - ${bananaI18n.i18n('committees.student')}`,
-            fullName: `${s.first_name} ${s.last_name}`,
-            classLabel,
-            memberType: 'student',
-          }
-        }),
-      ]
-
-      // Filter out existing members by memberId
-      const existingMemberIds = new Set(members.value.map(m => m.memberId))
-      availableUsers.value = allUsers.filter(u => !existingMemberIds.has(u.memberId))
-    } catch (error_) {
-      console.error('Error searching users:', error_)
-    } finally {
-      searchingUsers.value = false
-    }
+    const type = bananaI18n.i18n(user.memberType === 'staff' ? 'committees.staff' : 'committees.parent')
+    return { ...user, label: user.email ? `${user.fullName} (${user.email}) - ${type}` : `${user.fullName} - ${type}` }
   }
+
+  // Every word typed must appear somewhere in the name or email, in any order,
+  // ignoring accents and case: "bis st" finds "Stéphane Bisson"
+  const availableUsers = computed(() => {
+    const selected = candidates.value.find(u => u.memberId === newMemberId.value)
+    const selectedItem = selected ? withLabel(selected) : null
+    if (selectedItem && userSearch.value === selectedItem.label) return [selectedItem]
+
+    const words = normalizeText(userSearch.value).split(/\s+/).filter(Boolean)
+    if (words.join('').length < 2) return selectedItem ? [selectedItem] : []
+
+    return candidates.value
+      .filter(u => words.every(word => u.searchText.includes(word)))
+      .toSorted((a, b) => a.fullName.localeCompare(b.fullName, 'fr'))
+      .slice(0, 50)
+      .map(u => withLabel(u))
+  })
 
   // Add new member
   function addMember () {
-    const selectedUser = availableUsers.value.find(u => u.memberId === newMemberId.value)
-    if (!selectedUser) return
+    const candidate = candidates.value.find(u => u.memberId === newMemberId.value)
+    if (!candidate) return
+    const selectedUser = withLabel(candidate)
 
     members.value.push({
       memberId: selectedUser.memberId, // Store the parent/staff ID
@@ -367,7 +358,7 @@
     showAddMember.value = false
     newMemberId.value = ''
     newMemberRole.value = availableRoles.value[0] || ''
-    availableUsers.value = []
+    userSearch.value = ''
   }
 
   // Remove member
@@ -411,7 +402,18 @@
   // Watch for changes
   watch(() => members.value, markAsModified, { deep: true })
 
+  async function loadParentEmails () {
+    try {
+      const parents = await firebaseStore.loadParentsWithContactDTO()
+      parentEmails.value = new Map(parents.filter(p => p.email).map(p => [p.id, p.email]))
+    } catch (error_) {
+      // Search still works on names without them
+      console.error('Error loading parent emails:', error_)
+    }
+  }
+
   onMounted(async () => {
+    loadParentEmails()
     await initializeMembers()
   })
 </script>

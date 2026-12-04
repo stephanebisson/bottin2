@@ -115,15 +115,14 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
     parentsLoadingDTO: parents.loading,
     parentsErrorDTO: parents.error,
     loadParentsDTO: parents.load,
-    // Admin only (committee edit dialog): shows emails to tell parents with the same name apart
-    searchParentsDTO: searchText => parentRepository.search(searchText),
+    // Admin only (committee edit dialog): full records, whose emails tell parents with the same name apart
+    loadParentsWithContactDTO: () => parentRepository.getAll(),
 
     staffDTO: staff.items,
     staffLoadingDTO: staff.loading,
     staffErrorDTO: staff.error,
     loadStaffDTO: staff.load,
     refreshStaffDTO: () => staff.load(true),
-    searchStaffDTO: searchText => staffRepository.search(searchText),
 
     committeesDTO: committees.items,
     committeesLoadingDTO: committees.loading,
