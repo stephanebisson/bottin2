@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 // Load environment variables
-dotenv.config()
+dotenv.config({ quiet: true })
 
 const ENV = process.env.NODE_ENV || 'development'
 const DRY_RUN = process.argv.includes('--dry-run')
