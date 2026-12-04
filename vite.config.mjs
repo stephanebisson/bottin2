@@ -126,30 +126,24 @@ export default defineConfig({
     port: 3000,
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // Disable automatic preload link generation for unsupported types
-        experimentalMinChunkSize: 1000,
-        // Manual chunking to reduce main bundle size
-        manualChunks (id) {
-          // Vendor chunks for large libraries
-          if (id.includes('node_modules')) {
-            // Firebase in separate chunk
-            if (id.includes('firebase')) {
-              return 'vendor-firebase'
-            }
-            // Vuetify in separate chunk
-            if (id.includes('vuetify')) {
-              return 'vendor-vuetify'
-            }
-            // Other vendor libraries
-            return 'vendor'
-          }
+        // Vendor chunks for large libraries, to reduce main bundle size
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-firebase', test: /node_modules[\\/].*firebase/, priority: 3 },
+            { name: 'vendor-vuetify', test: /node_modules[\\/].*vuetify/, priority: 2 },
+            { name: 'vendor', test: /node_modules/, priority: 1 },
+          ],
         },
       },
     },
     // Disable preloading of icon fonts to avoid unused preload warnings
     cssCodeSplit: true,
+    // Vite 8 minifies CSS with Lightning CSS, which (for the legacy plugin's old CSS target)
+    // expands Vuetify's :dir() and logical properties into long :lang() fallbacks, +17% gzipped.
+    // esbuild keeps the CSS as Vite 7 built it.
+    cssMinify: 'esbuild',
   },
   css: {
     preprocessorOptions: {
