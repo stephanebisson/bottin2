@@ -220,15 +220,6 @@
   // Only the fèves committee accepts student members
   const acceptsStudents = computed(() => props.committee.id === FEVES_COMMITTEE_ID)
 
-  const newMemberIsStudent = computed(() =>
-    candidates.value.find(u => u.memberId === newMemberId.value)?.memberType === 'student',
-  )
-
-  // Students can only be plain members
-  watch(newMemberIsStudent, isStudent => {
-    if (isStudent) newMemberRole.value = STUDENT_MEMBER_ROLE
-  })
-
   // Roles available for this committee
   const availableRoles = computed(() => getCommitteeRoles(props.committee.id))
 
@@ -304,6 +295,15 @@
           searchText: normalizeText(`${fullName} ${email || ''}`),
         }
       })
+  })
+
+  const newMemberIsStudent = computed(() =>
+    candidates.value.find(u => u.memberId === newMemberId.value)?.memberType === 'student',
+  )
+
+  // Students can only be plain members
+  watch(newMemberIsStudent, isStudent => {
+    if (isStudent) newMemberRole.value = STUDENT_MEMBER_ROLE
   })
 
   // Labels are built only for shown results (a student's needs their class)
