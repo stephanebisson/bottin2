@@ -22,39 +22,65 @@ import VueRouter from 'vue-router/vite'
  * fails to load (blank app). Serve the same guard as a file from the site ('self') instead.
  */
 const LEGACY_GUARD_IMPORT = /^import'data:text\/javascript,(?:"[^"]*";)?(if\(!import\.meta\.resolve\)throw Error\("import\.meta\.resolve not supported"\))';/
+const LEGACY_GUARD_CODE = 'if(!import.meta.resolve)throw Error("import.meta.resolve not supported")'
+// Hashed like the other assets: /assets/ is served with a one-year immutable cache
+const LEGACY_GUARD_FILE = `assets/legacy-guard-${createHash('sha256').update(LEGACY_GUARD_CODE).digest('hex').slice(0, 8)}.js`
+
+/** The chunk's code with its data: guard import pointing at the guard file, or null if it has none */
+function withGuardFromFile (code, fileName) {
+  const match = code.match(LEGACY_GUARD_IMPORT)
+  if (!match) {
+    return null
+  }
+  if (match[1] !== LEGACY_GUARD_CODE) {
+    throw new Error(`${fileName}: plugin-legacy changed its guard; update LEGACY_GUARD_CODE in vite.config.mjs`)
+  }
+  const fromDir = fileName.split('/').slice(0, -1).join('/')
+  const specifier = fromDir === 'assets' ? `./${LEGACY_GUARD_FILE.slice('assets/'.length)}` : `/${LEGACY_GUARD_FILE}`
+  return `import'${specifier}';` + code.slice(match[0].length)
+}
+
 function legacyGuardWithoutDataUrl () {
-  let guardCode = null
-  let guardFile = null
+  let used = false
   return {
     name: 'b2:legacy-guard-without-data-url',
     apply: 'build',
     renderChunk: {
       order: 'post',
       handler (code, chunk) {
-        const match = code.match(LEGACY_GUARD_IMPORT)
-        if (!match) {
+        const rewritten = withGuardFromFile(code, chunk.fileName)
+        if (rewritten === null) {
           return null
         }
-        guardCode = match[1]
-        // Hashed like the other assets: /assets/ is served with a one-year immutable cache
-        guardFile = `assets/legacy-guard-${createHash('sha256').update(guardCode).digest('hex').slice(0, 8)}.js`
-        const fromDir = chunk.fileName.split('/').slice(0, -1).join('/')
-        const specifier = fromDir === 'assets' ? `./${guardFile.slice('assets/'.length)}` : `/${guardFile}`
-        return { code: `import'${specifier}';` + code.slice(match[0].length), map: null }
+        used = true
+        return { code: rewritten, map: null }
       },
     },
-    generateBundle (_, bundle) {
-      if (guardCode) {
-        // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
-        this.emitFile({ type: 'asset', fileName: guardFile, source: guardCode })
-      }
-      // The guard must not survive in any modern chunk: fail the build rather than ship a blank app
-      for (const file of Object.values(bundle)) {
-        if (file.type === 'chunk' && !file.fileName.includes('-legacy') && file.code.includes('import\'data:text/javascript')) {
-          // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
-          this.error(`${file.fileName} still imports a data: URL`)
+    generateBundle: {
+      order: 'post',
+      handler (_, bundle) {
+        for (const file of Object.values(bundle)) {
+          if (file.type !== 'chunk' || file.fileName.includes('-legacy')) {
+            continue
+          }
+          // Chunks built apart and added whole (modernPolyfills) never go through renderChunk
+          const rewritten = withGuardFromFile(file.code, file.fileName)
+          if (rewritten !== null) {
+            file.code = rewritten
+            file.map = null
+            used = true
+          }
+          // The guard must not survive in any modern chunk: fail the build rather than ship a blank app
+          if (file.code.includes('import\'data:text/javascript')) {
+            // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
+            this.error(`${file.fileName} still imports a data: URL`)
+          }
         }
-      }
+        if (used) {
+          // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
+          this.emitFile({ type: 'asset', fileName: LEGACY_GUARD_FILE, source: LEGACY_GUARD_CODE })
+        }
+      },
     },
   }
 }
@@ -103,6 +129,10 @@ export default defineConfig({
       targets: ['Chrome >= 90', 'Firefox >= 88', 'Safari >= 14', 'Edge >= 90'],
       additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
       renderModernChunks: true,
+      // Browsers that pass the modern check (Chrome 105+, Safari 16.4+) can still lack newer methods
+      // the code uses: these three came in Chrome 110. Listed rather than `true`, whose usage
+      // detection matches names like .map( and adds 46 polyfills (+20 kB gzip) for every visitor.
+      modernPolyfills: ['es.array.to-sorted', 'es.array.to-reversed', 'es.array.to-spliced'],
     }),
     legacyGuardWithoutDataUrl(),
     VitePWA({
