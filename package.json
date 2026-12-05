@@ -17,6 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "test:watch": "vitest --watch",
+    "test:browser": "node scripts/browser-smoke-test.js",
     "deploy": "npm run build:prod && firebase deploy --only hosting:prod",
     "deploy:all": "npm run build:prod && firebase deploy --only hosting:prod,functions,firestore",
     "deploy:hosting": "firebase deploy --only hosting:prod",
