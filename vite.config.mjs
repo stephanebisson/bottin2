@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { fileURLToPath, URL } from 'node:url'
 import legacy from '@vitejs/plugin-legacy'
 import Vue from '@vitejs/plugin-vue'
@@ -12,6 +13,51 @@ import Layouts from 'vite-plugin-vue-layouts-next'
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 import { VueRouterAutoImports } from 'vue-router/unplugin'
 import VueRouter from 'vue-router/vite'
+
+/**
+ * @vitejs/plugin-legacy 8 prepends `import'data:text/javascript,…'` to the modern entry, a guard
+ * that stops it on browsers without import.meta.resolve (they get the legacy build instead).
+ * The CSP that initSecurity() adds at startup has no data: in script-src, and Chrome 158 checks
+ * it again when a lazy page chunk imports the entry: the data: import is blocked and every page
+ * fails to load (blank app). Serve the same guard as a file from the site ('self') instead.
+ */
+const LEGACY_GUARD_IMPORT = /^import'data:text\/javascript,(?:"[^"]*";)?(if\(!import\.meta\.resolve\)throw Error\("import\.meta\.resolve not supported"\))';/
+function legacyGuardWithoutDataUrl () {
+  let guardCode = null
+  let guardFile = null
+  return {
+    name: 'b2:legacy-guard-without-data-url',
+    apply: 'build',
+    renderChunk: {
+      order: 'post',
+      handler (code, chunk) {
+        const match = code.match(LEGACY_GUARD_IMPORT)
+        if (!match) {
+          return null
+        }
+        guardCode = match[1]
+        // Hashed like the other assets: /assets/ is served with a one-year immutable cache
+        guardFile = `assets/legacy-guard-${createHash('sha256').update(guardCode).digest('hex').slice(0, 8)}.js`
+        const fromDir = chunk.fileName.split('/').slice(0, -1).join('/')
+        const specifier = fromDir === 'assets' ? `./${guardFile.slice('assets/'.length)}` : `/${guardFile}`
+        return { code: `import'${specifier}';` + code.slice(match[0].length), map: null }
+      },
+    },
+    generateBundle (_, bundle) {
+      if (guardCode) {
+        // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
+        this.emitFile({ type: 'asset', fileName: guardFile, source: guardCode })
+      }
+      // The guard must not survive in any modern chunk: fail the build rather than ship a blank app
+      for (const file of Object.values(bundle)) {
+        if (file.type === 'chunk' && !file.fileName.includes('-legacy') && file.code.includes('import\'data:text/javascript')) {
+          // eslint-disable-next-line unicorn/no-this-outside-of-class -- Rolldown hooks expose emitFile/error on `this`
+          this.error(`${file.fileName} still imports a data: URL`)
+        }
+      }
+    },
+  }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -58,6 +104,7 @@ export default defineConfig({
       additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
       renderModernChunks: true,
     }),
+    legacyGuardWithoutDataUrl(),
     VitePWA({
       // Unregisters previously installed service workers and clears their caches;
       // the app needs Firestore anyway, and offline caching kept serving stale versions
