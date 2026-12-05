@@ -70,6 +70,7 @@ exports.validateUpdateTokenV2 = onRequest({
   cors: {
     origin: [
       'https://bottin-etoile-filante.org',
+      'https://preview.bottin-etoile-filante.org',
       'http://localhost:3000',
       'http://localhost:5173',
     ],
@@ -159,6 +160,7 @@ exports.processParentUpdateV2 = onRequest({
   cors: {
     origin: [
       'https://bottin-etoile-filante.org',
+      'https://preview.bottin-etoile-filante.org',
       'http://localhost:3000',
       'http://localhost:5173',
     ],
@@ -256,6 +258,7 @@ exports.processParentOptOutV2 = onRequest({
   cors: {
     origin: [
       'https://bottin-etoile-filante.org',
+      'https://preview.bottin-etoile-filante.org',
       'http://localhost:3000',
       'http://localhost:5173',
     ],

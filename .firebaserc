@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "bottin2-3b41d"
+  },
+  "targets": {
+    "bottin2-3b41d": {
+      "hosting": {
+        "prod": [
+          "bottin2-3b41d"
+        ],
+        "preview": [
+          "bottin-preview"
+        ]
+      }
+    }
   }
 }

@@ -15,7 +15,7 @@ Run the full ship sequence. Stop at the first failure and report it with its out
    - Only `src/`, `public/`, `index.html`, `vite.config.mjs` → `npm run deploy` (hosting)
    - Only `functions/` → `firebase deploy --only functions`
    - Only `firestore.rules` and/or `firestore.indexes.json` → `firebase deploy --only firestore`
-   - A combination of the above → `firebase deploy --only <targets>` with the matching targets (`hosting` requires `npm run build:prod` first)
+   - A combination of the above → `firebase deploy --only <targets>` with the matching targets (always `hosting:prod`, never bare `hosting`, which would also overwrite the preview site; it requires `npm run build:prod` first)
    - Nothing deployable (only docs, tests, `scripts/`, `.claude/`, etc.) → no deploy; say so
    - Anything else or any doubt (`firebase.json`, `package.json`, lockfiles, unfamiliar paths) → `npm run deploy:all`
 
