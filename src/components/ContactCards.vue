@@ -34,7 +34,7 @@
               {{ person.fullName }}
             </v-list-item-title>
 
-            <v-list-item-subtitle>{{ person.title }}</v-list-item-subtitle>
+            <v-list-item-subtitle><OrdinalText :text="person.title" /></v-list-item-subtitle>
 
             <template #append>
               <v-btn

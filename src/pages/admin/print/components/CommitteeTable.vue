@@ -18,7 +18,7 @@
 
             <!-- Students (fèves): level and teacher instead of phone and email -->
             <td v-if="member.memberType === 'student'" class="student-class-cell" colspan="2">
-              <template v-if="member.level">{{ member.level }}<sup>{{ Number(member.level) === 1 ? 're' : 'e' }}</sup></template>
+              <OrdinalText :text="formatGradeLevelCompact(member.level)" />
               {{ member.teacherFirstName }}
             </td>
 
@@ -44,7 +44,7 @@
 
           <!-- Students (fèves): level and teacher instead of phone and email -->
           <td v-if="member.memberType === 'student'" class="student-class-cell" colspan="2">
-            <template v-if="member.level">{{ member.level }}<sup>{{ Number(member.level) === 1 ? 're' : 'e' }}</sup></template>
+            <OrdinalText :text="formatGradeLevelCompact(member.level)" />
             {{ member.teacherFirstName }}
           </td>
 
@@ -65,6 +65,7 @@
 
 <script setup>
   import { getRoleDisplay } from '@/utils/committeeRoleHelpers'
+  import { formatGradeLevelCompact } from '@/utils/gradeFormatter'
   import { formatPhoneForDisplay } from '@/utils/phoneFormatter'
   import PrintEmail from './PrintEmail.vue'
 

@@ -5,7 +5,7 @@
 
       <div class="toc-items">
         <div v-for="item in tocItems" :key="item.section" class="toc-item">
-          <span class="toc-label" v-html="item.label" />
+          <OrdinalText class="toc-label" :text="item.label" />
           <span class="toc-dots" />
           <span class="toc-page">{{ getPageNumber(item.section) || '___' }}</span>
         </div>
@@ -29,9 +29,9 @@
     { section: 'section-comites', label: 'Comités' },
     { section: 'section-cssdm', label: 'Centre de services scolaire de Montréal' },
     { section: 'section-repaq', label: 'REPAQ' },
-    { section: 'section-classes', label: 'Liste des classes (1<sup>re</sup>-2<sup>e</sup>)' },
-    { section: 'section-classes-34', label: 'Liste des classes (3<sup>e</sup>-4<sup>e</sup>)' },
-    { section: 'section-classes-56', label: 'Liste des classes (5<sup>e</sup>-6<sup>e</sup>)' },
+    { section: 'section-classes', label: 'Liste des classes (1re-2e)' },
+    { section: 'section-classes-34', label: 'Liste des classes (3e-4e)' },
+    { section: 'section-classes-56', label: 'Liste des classes (5e-6e)' },
     { section: 'section-families', label: 'Liste alphabétique des élèves' },
     { section: 'section-parents', label: 'Liste alphabétique des parents' },
     { section: 'section-schedule', label: 'Horaire' },

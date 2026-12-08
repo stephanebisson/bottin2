@@ -1,6 +1,6 @@
 <template>
   <div class="student-class-info">
-    <span v-if="student.level" class="part">{{ formatGradeLevel(student.level, bananaI18n.locale) }}</span>
+    <OrdinalText v-if="student.level" class="part" :text="formatGradeLevel(student.level, bananaI18n.locale)" />
     <a v-if="teacher" class="part plain-link" :href="teacher.email ? `mailto:${teacher.email}` : undefined">{{ teacher.fullName }}</a>
     <span v-if="classItem?.classCode" class="part class-code">{{ classItem.classCode }}</span>
   </div>

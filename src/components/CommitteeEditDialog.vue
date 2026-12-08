@@ -60,7 +60,7 @@
                 <div class="d-flex align-center gap-3">
                   <div>
                     <div class="font-weight-medium">{{ member.fullName || member.email }}</div>
-                    <div class="text-body-medium text-medium-emphasis">{{ member.email || member.classLabel }}</div>
+                    <div class="text-body-medium text-medium-emphasis"><OrdinalText :text="member.email || member.classLabel" /></div>
                   </div>
 
                   <v-chip

@@ -8,7 +8,7 @@
         </div>
 
         <div class="family-student-right">
-          {{ student.teacherName }}{{ student.level ? ', ' + formatGradeLevel(student.level, 'fr') : '' }}
+          <OrdinalText :text="[student.teacherName, student.level && formatGradeLevel(student.level, 'fr')].filter(Boolean).join(', ')" />
         </div>
       </div>
     </div>

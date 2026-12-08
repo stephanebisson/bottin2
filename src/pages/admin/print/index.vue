@@ -47,9 +47,9 @@
     <CssdmPage :comite-parents="getCommitteesByNames(['Comité des parents CSSDM'])" :repaq="getCommitteesByNames(['REPAQ'])" :role-groups-map="committeeRoleGroupsMap" />
 
     <!-- Classes Pages -->
-    <ClassesPage :classes-data="getClassesData([1, 2])" :feves-student-ids="fevesStudentIds" level-badge="1<sup>re</sup>-2<sup>e</sup>" section-id="section-classes" />
-    <ClassesPage :classes-data="getClassesData([3, 4])" :feves-student-ids="fevesStudentIds" level-badge="3<sup>e</sup>-4<sup>e</sup>" section-id="section-classes-34" />
-    <ClassesPage :classes-data="getClassesData([5, 6])" :feves-student-ids="fevesStudentIds" level-badge="5<sup>e</sup>-6<sup>e</sup>" section-id="section-classes-56" />
+    <ClassesPage :classes-data="getClassesData([1, 2])" :feves-student-ids="fevesStudentIds" level-badge="1re-2e" section-id="section-classes" />
+    <ClassesPage :classes-data="getClassesData([3, 4])" :feves-student-ids="fevesStudentIds" level-badge="3e-4e" section-id="section-classes-34" />
+    <ClassesPage :classes-data="getClassesData([5, 6])" :feves-student-ids="fevesStudentIds" level-badge="5e-6e" section-id="section-classes-56" />
 
     <!-- Families Pages -->
     <FamiliesPages :families="familiesWithTeachers" />
@@ -76,6 +76,7 @@
   import { SDG_INFO } from '@/config/sdg'
   import { GROUP_DISPLAY_NAMES, GROUP_SUBGROUP_MAPPING, STAFF_GROUPS, SUBGROUP_DISPLAY_NAMES } from '@/config/staffGroups'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
+  import { formatGradeLevelCompact } from '@/utils/gradeFormatter'
   import { formatPhoneForDisplay } from '@/utils/phoneFormatter'
   import BackPage from './BackPage.vue'
   import ClassesPage from './ClassesPage.vue'
@@ -517,15 +518,6 @@
     return teacher ? teacher.first_name : ''
   }
 
-  // Helper: Format level in compact form (1e, 2e, etc.)
-  function formatLevelCompact (level) {
-    if (!level || level === 'Unknown') return ''
-    if (level === 1) {
-      return '1re'
-    }
-    return `${level}e`
-  }
-
   // Families with teacher names added; FamiliesPages fills pages by height
   const familiesWithTeachers = computed(() => groupedFamilies.value.map(family => ({
     ...family,
@@ -561,7 +553,7 @@
           ...student,
           lastNameFirst: student.lastNameFirst,
           teacherFirstName: getTeacherFirstName(student),
-          levelDisplay: formatLevelCompact(student.level),
+          levelDisplay: formatGradeLevelCompact(student.level),
         }
         parentChildrenMap.get(parent1.id).children.push(enrichedStudent)
       }
@@ -582,7 +574,7 @@
           ...student,
           lastNameFirst: student.lastNameFirst,
           teacherFirstName: getTeacherFirstName(student),
-          levelDisplay: formatLevelCompact(student.level),
+          levelDisplay: formatGradeLevelCompact(student.level),
         }
         parentChildrenMap.get(parent2.id).children.push(enrichedStudent)
       }

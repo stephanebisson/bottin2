@@ -5,7 +5,7 @@
     <div class="children-section">
       <div v-for="child in parent.children" :key="child.id" class="child-row">
         <div class="child-name">{{ child.lastNameFirst }}</div>
-        <div class="child-class">{{ child.teacherFirstName }}{{ child.levelDisplay ? ', ' + child.levelDisplay : '' }}</div>
+        <div class="child-class"><OrdinalText :text="[child.teacherFirstName, child.levelDisplay].filter(Boolean).join(', ')" /></div>
       </div>
     </div>
   </div>

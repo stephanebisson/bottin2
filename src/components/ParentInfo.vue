@@ -50,7 +50,7 @@
     <div v-if="showContact" class="contact-info">
       <div v-if="parent.classLabel" :class="variant === 'compact' ? 'text-body-small d-flex align-center mb-1' : 'text-body-medium d-flex align-center mb-1'">
         <v-icon class="me-1" :size="variant === 'compact' ? 12 : 16">mdi-google-classroom</v-icon>
-        <span>{{ parent.classLabel }}</span>
+        <OrdinalText :text="parent.classLabel" />
       </div>
 
       <div v-if="parent.email" :class="variant === 'compact' ? 'text-body-small d-flex align-center mb-1' : 'text-body-medium d-flex align-center mb-1'">

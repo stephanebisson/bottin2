@@ -15,7 +15,7 @@
     <div class="students-by-grade">
       <div v-for="gradeGroup in studentsByGrade" :key="gradeGroup.level" class="grade-column">
         <div class="grade-label">
-          {{ formatGradeLevel(gradeGroup.level, 'fr') }}
+          <OrdinalText :text="formatGradeLevel(gradeGroup.level, 'fr')" />
           <span class="grade-count">{{ gradeGroup.students.length }}</span>
         </div>
 

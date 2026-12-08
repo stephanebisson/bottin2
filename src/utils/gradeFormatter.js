@@ -51,3 +51,43 @@ export function formatStudentTeacher (student, classes = [], staff = [], locale 
     teacher?.fullName || null,
   ].filter(Boolean).join(' · ')
 }
+
+/**
+ * Format grade level in compact form, without "année" (e.g., "1re", "3e")
+ * @param {string|number} level - The grade level (1-6 or numeric string)
+ * @returns {string} Compact French ordinal, or '' when the level is unknown
+ */
+export function formatGradeLevelCompact (level) {
+  if (!level || level === 'Unknown') {
+    return ''
+  }
+  return Number(level) === 1 ? '1re' : `${level}e`
+}
+
+// French ordinals (1re, 1er, 2e, 12e) standing alone, not inside a word or number
+const ORDINAL_PATTERN = /(?<![\p{L}\d])(\d+)(re|er|e)(?![\p{L}\d])/gu
+
+/**
+ * Split text so French ordinal suffixes can be shown raised ("1re-2e" → 1, re, -2, e)
+ * @param {string} text - Any text, such as a formatted level or a staff title
+ * @returns {{ text: string, sup: boolean }[]} Segments in order; suffixes have sup: true
+ */
+export function splitOrdinals (text) {
+  if (!text) {
+    return []
+  }
+  const segments = []
+  let lastEnd = 0
+  for (const match of text.matchAll(ORDINAL_PATTERN)) {
+    const suffixStart = match.index + match[1].length
+    segments.push(
+      { text: text.slice(lastEnd, suffixStart), sup: false },
+      { text: match[2], sup: true },
+    )
+    lastEnd = suffixStart + match[2].length
+  }
+  if (lastEnd < text.length) {
+    segments.push({ text: text.slice(lastEnd), sup: false })
+  }
+  return segments
+}

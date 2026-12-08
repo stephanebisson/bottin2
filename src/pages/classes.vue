@@ -84,7 +84,7 @@
                         >
                           <!-- Level header -->
                           <div class="level-header">
-                            {{ formatGradeLevel(levelData.level, bananaI18n.locale) }}
+                            <OrdinalText :text="formatGradeLevel(levelData.level, bananaI18n.locale)" />
                             <span class="level-count">{{ levelData.students.length }}</span>
                           </div>
 

@@ -126,7 +126,7 @@
 
               <!-- One line per child, with the same short class label as elsewhere (level and teacher) -->
               <v-list-item-subtitle v-for="child in children" :key="child.id" class="text-wrap">
-                {{ [child.first_name, formatStudentTeacher(child, firebaseStore.classes, firebaseStore.staffDTO, bananaI18n.locale)].filter(Boolean).join(' · ') }}
+                <OrdinalText :text="[child.first_name, formatStudentTeacher(child, firebaseStore.classes, firebaseStore.staffDTO, bananaI18n.locale)].filter(Boolean).join(' · ')" />
               </v-list-item-subtitle>
 
               <!-- The interests searched for first, then the rest of the parent's -->

@@ -3,7 +3,7 @@
   <table v-if="variant === 'ef'" class="staff-table">
     <tbody>
       <tr v-for="member in members" :key="member.id">
-        <td class="staff-title-cell">{{ member.title || '' }}</td>
+        <td class="staff-title-cell"><OrdinalText :text="member.title" /></td>
         <td class="staff-name-cell">{{ member.first_name }} {{ member.last_name }}</td>
         <td class="staff-email-cell"><PrintEmail :email="member.email || ''" /></td>
       </tr>
@@ -16,7 +16,7 @@
       <tr v-for="member in members" :key="member.id">
         <td class="sdg-name-title-cell">
           <div class="sdg-staff-name">{{ member.first_name }} {{ member.last_name }}</div>
-          <div v-if="member.title" class="sdg-staff-title">{{ member.title }}</div>
+          <OrdinalText v-if="member.title" class="sdg-staff-title" :text="member.title" />
         </td>
 
         <td class="sdg-phone-cell">{{ formatPhoneForDisplay(member.phone) || '' }}</td>
@@ -30,7 +30,7 @@
     <tbody>
       <tr v-for="member in members" :key="member.id">
         <td class="sdg-edu-name-cell">{{ member.first_name }} {{ member.last_name }}</td>
-        <td class="sdg-edu-title-cell">{{ member.title || '' }}</td>
+        <td class="sdg-edu-title-cell"><OrdinalText :text="member.title" /></td>
       </tr>
     </tbody>
   </table>

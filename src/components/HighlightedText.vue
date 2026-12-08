@@ -4,7 +4,7 @@
       v-for="(segment, index) in segments"
       :key="index"
       :class="segment.highlight ? 'bg-yellow-lighten-4' : ''"
-    >{{ segment.text }}</span>
+    ><OrdinalText :text="segment.text" /></span>
   </span>
 </template>
 

@@ -28,7 +28,7 @@
             <template #top>
               <div class="child-name">
                 {{ child.fullName }}
-                <span v-if="child.level" class="child-level">{{ formatGradeLevel(child.level, bananaI18n.locale) }}</span>
+                <OrdinalText v-if="child.level" class="child-level" :text="formatGradeLevel(child.level, bananaI18n.locale)" />
               </div>
             </template>
 

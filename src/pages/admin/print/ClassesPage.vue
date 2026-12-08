@@ -3,7 +3,7 @@
     <template #header>
       <div class="class-page-header">
         <h1 class="section-title">Liste des classes</h1>
-        <span class="class-level-badge" v-html="levelBadge" />
+        <OrdinalText class="class-level-badge" :text="levelBadge" />
       </div>
     </template>
 
