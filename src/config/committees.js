@@ -8,10 +8,10 @@
 
 /**
  * The fèves committee is the only one that has student members (one per level per class).
- * Students are elected by their class and can only have the 'Membre' role.
+ * Students are elected by their class and always have the student member role, which only they can have.
  */
 export const FEVES_COMMITTEE_ID = 'Feves'
-export const STUDENT_MEMBER_ROLE = 'Membre'
+export const STUDENT_MEMBER_ROLE = 'Membre élève'
 
 /**
  * Roles that lead or represent a committee, in any committee
@@ -75,6 +75,7 @@ export const COMMITTEE_ROLES = {
     'Liaison direction',
     'Liaison parents',
     'Membre',
+    STUDENT_MEMBER_ROLE,
   ],
   'Ateliers': [
     'Porte-parole',

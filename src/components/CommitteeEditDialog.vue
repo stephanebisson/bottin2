@@ -223,15 +223,17 @@
   // Roles available for this committee
   const availableRoles = computed(() => getCommitteeRoles(props.committee.id))
 
-  // Role items with display text for dropdowns
-  const roleItems = computed(() => availableRoles.value.map(role => ({
-    value: role,
-    title: getRoleDisplay(role),
-  })))
+  // Role items with display text for dropdowns (the student role is set, never chosen)
+  const roleItems = computed(() => availableRoles.value
+    .filter(role => role !== STUDENT_MEMBER_ROLE)
+    .map(role => ({
+      value: role,
+      title: getRoleDisplay(role),
+    })))
 
   // A member's dropdown keeps their current role even if the committee no longer lists it
   function roleItemsFor (currentRole) {
-    if (!currentRole || availableRoles.value.includes(currentRole)) return roleItems.value
+    if (!currentRole || roleItems.value.some(item => item.value === currentRole)) return roleItems.value
     return [...roleItems.value, { value: currentRole, title: getRoleDisplay(currentRole) }]
   }
 
@@ -259,8 +261,8 @@
       hasChanges.value = false
 
       // Set default role for new members
-      if (availableRoles.value.length > 0) {
-        newMemberRole.value = availableRoles.value[0]
+      if (roleItems.value.length > 0) {
+        newMemberRole.value = roleItems.value[0].value
       }
     } catch (error_) {
       console.error('Error initializing members:', error_)
@@ -301,9 +303,13 @@
     candidates.value.find(u => u.memberId === newMemberId.value)?.memberType === 'student',
   )
 
-  // Students can only be plain members
+  // Students always have the student role, which adults can't have
   watch(newMemberIsStudent, isStudent => {
-    if (isStudent) newMemberRole.value = STUDENT_MEMBER_ROLE
+    if (isStudent) {
+      newMemberRole.value = STUDENT_MEMBER_ROLE
+    } else if (newMemberRole.value === STUDENT_MEMBER_ROLE) {
+      newMemberRole.value = roleItems.value[0]?.value || ''
+    }
   })
 
   // Labels are built only for shown results (a student's needs their class)
@@ -357,7 +363,7 @@
   function cancelAddMember () {
     showAddMember.value = false
     newMemberId.value = ''
-    newMemberRole.value = availableRoles.value[0] || ''
+    newMemberRole.value = roleItems.value[0]?.value || ''
     userSearch.value = ''
   }
 

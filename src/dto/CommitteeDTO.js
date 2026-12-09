@@ -3,6 +3,8 @@
  * Handles data validation, transformation, and standardization for committee records
  * Members are stored in a subcollection: committees/{committeeId}/members/{memberId}
  */
+import { STUDENT_MEMBER_ROLE } from '@/config/committees'
+
 export class CommitteeDTO {
   constructor (data = {}) {
     this.id = data.id || null
@@ -33,6 +35,7 @@ export class CommitteeDTO {
    * Sanitize members array - ensure it's always a valid array of member objects
    * Each member has: memberId (the parent/staff/student ID), role, member_type
    * Email is NOT stored in the member document - it comes from parent/staff lookup
+   * Students always have the student member role (older records say 'Membre')
    */
   sanitizeMembers (members) {
     if (!Array.isArray(members)) {
@@ -41,13 +44,16 @@ export class CommitteeDTO {
 
     return members
       .filter(member => member && typeof member === 'object')
-      .map(member => ({
-        memberId: this.sanitizeString(member.memberId), // Document ID (parent/staff ID)
-        role: this.sanitizeString(member.role),
-        member_type: this.sanitizeString(member.member_type).toLowerCase(),
-        // Email may be added later during enrichment
-        email: member.email ? this.sanitizeString(member.email).toLowerCase() : null,
-      }))
+      .map(member => {
+        const memberType = this.sanitizeString(member.member_type).toLowerCase()
+        return {
+          memberId: this.sanitizeString(member.memberId), // Document ID (parent/staff ID)
+          role: memberType === 'student' ? STUDENT_MEMBER_ROLE : this.sanitizeString(member.role),
+          member_type: memberType,
+          // Email may be added later during enrichment
+          email: member.email ? this.sanitizeString(member.email).toLowerCase() : null,
+        }
+      })
       .filter(member => member.memberId && member.memberId.length > 0)
   }
 
