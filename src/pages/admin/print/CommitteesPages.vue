@@ -13,7 +13,7 @@
         :key="item.committee.id"
         :class="{ 'break-before': !category.title && index === 0 }"
         :committee="item.committee"
-        :members="item.members"
+        :role-groups="item.roleGroups"
       />
     </template>
   </PrintFlow>
@@ -24,7 +24,7 @@
   import PrintFlow from './PrintFlow.vue'
 
   defineProps({
-    // [{ title, committees: [{ committee, members }] }], in print order
+    // [{ title, committees: [{ committee, roleGroups }] }], in print order
     categories: {
       type: Array,
       required: true,

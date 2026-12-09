@@ -315,7 +315,7 @@
     return committee.enrichedMembers
   }
 
-  // Comités pages: categories in print order, each committee with the members to list
+  // Comités pages: categories in print order, each committee with its members to list grouped by role
   const committeeCategories = computed(() => [
     { title: 'En lien avec le projet éducatif', names: ['Admissions', 'CAMPÉR'] },
     { title: 'Communications', names: ['Bottin', 'Groupe Facebook', 'OPP'] },
@@ -325,7 +325,7 @@
     title,
     committees: getCommitteesByNames(names).map(committee => ({
       committee,
-      members: filterCommitteeMembers(committee),
+      roleGroups: groupMembersByRole(filterCommitteeMembers(committee), committee.id),
     })),
   })))
 

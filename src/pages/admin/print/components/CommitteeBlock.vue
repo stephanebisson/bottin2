@@ -13,8 +13,16 @@
       </div>
     </div>
 
-    <div v-if="members.length > 0" class="committee-section-compact">
-      <CommitteeTable compact :members="members" />
+    <!-- Members, one table per role, as on the conseil d'établissement and Fondation pages -->
+    <div v-if="roleGroups.length > 0" class="committee-section-compact">
+      <CommitteeTable
+        v-for="roleGroup in roleGroups"
+        :key="roleGroup.role"
+        class="role-table"
+        compact
+        group-by-role
+        :role-groups="[roleGroup]"
+      />
     </div>
   </div>
 </template>
@@ -28,8 +36,9 @@
       type: Object,
       required: true,
     },
-    // Members to list (some committees leave out their volunteers)
-    members: {
+    // Members to list grouped by role, in the committee's role order: [{ role, members }]
+    // (some committees leave out their volunteers)
+    roleGroups: {
       type: Array,
       required: true,
     },
@@ -87,5 +96,14 @@
 
 .committee-section-compact {
   margin-bottom: 0.7rem;
+}
+
+/* Separator between roles, as on the full committee pages (no extra space: the line is enough) */
+.role-table + .role-table {
+  border-top: 1px solid #ddd;
+}
+
+.role-table:not(:last-child) {
+  margin-bottom: 0;
 }
 </style>
