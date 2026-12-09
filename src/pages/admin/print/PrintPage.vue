@@ -37,6 +37,7 @@
 <script setup>
   import { onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
   import { usePrintPageRegistry } from '@/composables/usePrintPageRegistry'
+  import { curlApostrophesIn } from '@/utils/printTypography'
   import { getCurrentSchoolYear } from '@/utils/schoolYear'
 
   const props = defineProps({
@@ -73,7 +74,14 @@
 
   let unregisterPage = null
 
+  // Typographic apostrophes, also in text that changes later (data reload, PrintFlow
+  // filling its pages). Measuring copies too, so blocks are measured as printed.
+  const apostrophes = new MutationObserver(() => curlApostrophesIn(pageRef.value))
+
   onMounted(() => {
+    curlApostrophesIn(pageRef.value)
+    apostrophes.observe(pageRef.value, { childList: true, subtree: true, characterData: true })
+
     if (props.measure) return
 
     // Register this page with the registry once it is in the document
@@ -96,6 +104,7 @@
   })
 
   onBeforeUnmount(() => {
+    apostrophes.disconnect()
     unregisterPage?.()
     window.removeEventListener('resize', checkOverflow)
   })
