@@ -41,6 +41,40 @@
         variant="outlined"
       />
 
+      <v-text-field
+        v-model="form.address"
+        class="mt-4 mb-2"
+        density="compact"
+        :label="$i18n('updateForm.streetAddress')"
+        :placeholder="$i18n('common.optional')"
+        variant="outlined"
+      />
+
+      <v-row dense>
+        <v-col cols="12" sm="8">
+          <v-text-field
+            v-model="form.city"
+            density="compact"
+            :label="$i18n('updateForm.city')"
+            :placeholder="$i18n('common.optional')"
+            variant="outlined"
+          />
+        </v-col>
+
+        <v-col cols="12" sm="4">
+          <v-text-field
+            v-model="form.postal_code"
+            density="compact"
+            :error-messages="form.postal_code && !isValidPostalCodeFormat(form.postal_code) ? getPostalCodeValidationMessage(form.postal_code, $i18n) : ''"
+            :label="$i18n('updateForm.postalCode')"
+            maxlength="7"
+            :placeholder="getSamplePostalCode()"
+            variant="outlined"
+            @blur="formatPostalCodeOnBlur"
+          />
+        </v-col>
+      </v-row>
+
       <v-alert
         v-if="error"
         class="mt-3"
@@ -74,6 +108,7 @@
   import { ref } from 'vue'
   import { useTranslate } from '@/composables/useTranslate'
   import { ParentRepository } from '@/repositories/ParentRepository.js'
+  import { formatPostalCodeForDisplay, formatPostalCodeForStorage, getPostalCodeValidationMessage, getSamplePostalCode, isValidPostalCodeFormat } from '@/utils/postalCodeFormatter'
 
   // parent: the ParentDTO to edit, or null to add a new parent
   const props = defineProps({
@@ -94,9 +129,18 @@
     last_name: props.parent?.last_name || '',
     email: props.parent?.email || '',
     phone: props.parent?.phone || '',
+    address: props.parent?.address || '',
+    city: props.parent?.city || '',
+    postal_code: formatPostalCodeForDisplay(props.parent?.postal_code || ''),
   })
   const saving = ref(false)
   const error = ref(null)
+
+  function formatPostalCodeOnBlur () {
+    if (form.value.postal_code) {
+      form.value.postal_code = formatPostalCodeForDisplay(formatPostalCodeForStorage(form.value.postal_code))
+    }
+  }
 
   async function save () {
     const data = {
@@ -104,9 +148,16 @@
       last_name: form.value.last_name.trim(),
       email: form.value.email.trim(),
       phone: form.value.phone.trim(),
+      address: form.value.address.trim(),
+      city: form.value.city.trim(),
+      postal_code: formatPostalCodeForStorage(form.value.postal_code),
     }
     if (!data.first_name || !data.last_name) {
       error.value = $i18n('admin.parentsDirectory.validation.required')
+      return
+    }
+    if (form.value.postal_code && !isValidPostalCodeFormat(form.value.postal_code)) {
+      error.value = getPostalCodeValidationMessage(form.value.postal_code, $i18n)
       return
     }
     const emailPattern = /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/

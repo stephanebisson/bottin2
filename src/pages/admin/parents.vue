@@ -1006,6 +1006,9 @@
         last_name: parent.last_name,
         email: parent.email,
         phone: parent.phone,
+        address: parent.address,
+        city: parent.city,
+        postal_code: parent.postal_code,
         updatedAt: parent.updatedAt,
       })
     }
