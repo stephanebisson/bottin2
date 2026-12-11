@@ -56,6 +56,11 @@
       type: [String, Array],
       default: null,
     },
+    // Page only there to pad the booklet to a multiple of 4 pages (Notes)
+    padding: {
+      type: Boolean,
+      default: false,
+    },
     // Off-screen copy used to measure blocks at the real page size (see PrintFlow):
     // not numbered, not printed
     measure: {
@@ -85,7 +90,7 @@
     if (props.measure) return
 
     // Register this page with the registry once it is in the document
-    unregisterPage = registerPage(pageRef.value, props.id)
+    unregisterPage = registerPage(pageRef.value, props.id, props.padding)
 
     // Check for content overflow on screen only
     if (import.meta.env.DEV && pageRef.value) {

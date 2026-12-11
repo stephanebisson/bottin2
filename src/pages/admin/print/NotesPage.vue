@@ -1,5 +1,5 @@
 <template>
-  <PrintPage>
+  <PrintPage padding>
     <h1 class="section-title">Notes</h1>
 
     <!-- Lines stretch to fill the rest of the page -->

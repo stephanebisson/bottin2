@@ -60,9 +60,8 @@
     <!-- Schedule -->
     <Schedule />
 
-    <!-- Notes (2 pages: pad the booklet to a multiple of 4 pages) -->
-    <NotesPage />
-    <NotesPage />
+    <!-- Notes: as many pages (0 to 3) as it takes to make the booklet a multiple of 4 pages -->
+    <NotesPage v-for="page in notesPageCount" :key="page" />
 
     <!-- Back Page -->
     <BackPage />
@@ -71,6 +70,7 @@
 
 <script setup>
   import { computed, onMounted, ref } from 'vue'
+  import { usePrintPageRegistry } from '@/composables/usePrintPageRegistry'
   import { FEVES_COMMITTEE_ID, getCommitteeRoles, LEAD_ROLES } from '@/config/committees'
   import { SCHOOL_LOCATION } from '@/config/school'
   import { SDG_INFO } from '@/config/sdg'
@@ -96,6 +96,10 @@
 
   // State
   const loading = ref(true)
+
+  // A booklet is printed on folded sheets: its page count must be a multiple of 4
+  const { contentPageCount } = usePrintPageRegistry()
+  const notesPageCount = computed(() => (4 - contentPageCount.value % 4) % 4)
 
   // Staff grouping (hierarchical: groups contain subgroups)
   const groupedStaff = computed(() => {

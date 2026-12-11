@@ -8,7 +8,7 @@
 
 import { computed, shallowReactive } from 'vue'
 
-// Mounted pages: { el, sectionIds }; shallow so DOM elements stay unproxied
+// Mounted pages: { el, sectionIds, padding }; shallow so DOM elements stay unproxied
 const pages = shallowReactive([])
 
 // Pages in document order
@@ -16,15 +16,19 @@ const orderedPages = computed(() => pages.toSorted((a, b) =>
   a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
 ))
 
+// Pages that are not padding (the Notes pages added to reach a multiple of 4)
+const contentPageCount = computed(() => pages.filter(page => !page.padding).length)
+
 export function usePrintPageRegistry () {
   /**
    * Register a mounted page with optional section ID(s)
    * @param {HTMLElement} el - The page element
    * @param {string|string[]|null} sectionId - Section identifier(s) for ToC linking
+   * @param {boolean} padding - Page only there to pad the booklet; not counted in contentPageCount
    * @returns {Function} Unregisters the page; call it when the page unmounts
    */
-  function registerPage (el, sectionId = null) {
-    const entry = { el, sectionIds: sectionId ? [sectionId].flat() : [] }
+  function registerPage (el, sectionId = null, padding = false) {
+    const entry = { el, sectionIds: sectionId ? [sectionId].flat() : [], padding }
     pages.push(entry)
     return () => pages.splice(pages.indexOf(entry), 1)
   }
@@ -42,5 +46,6 @@ export function usePrintPageRegistry () {
   return {
     registerPage,
     getPageNumber,
+    contentPageCount,
   }
 }
