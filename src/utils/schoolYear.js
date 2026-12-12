@@ -15,3 +15,12 @@ export function isInCurrentSchoolYear (value) {
   const startYear = Number.parseInt(getCurrentSchoolYear().split('-', 1)[0])
   return ts >= new Date(startYear, 6, 1).getTime()
 }
+
+// Annual update deadline: Oct 31 of the school year's first year, ending at midnight Montreal time.
+// Same rule as UPDATE_DEADLINE in functions/schoolYear.js: keep the two in step.
+export function isPastUpdateDeadline (schoolYear = getCurrentSchoolYear(), now = new Date()) {
+  const deadline = `${schoolYear.split('-', 1)[0]}-10-31`
+  // en-CA writes dates as YYYY-MM-DD, so the strings compare in date order
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(now)
+  return today > deadline
+}

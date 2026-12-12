@@ -104,7 +104,7 @@
   import { FeedbackRepository } from '@/repositories/FeedbackRepository'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
-  import { getCurrentSchoolYear, isInCurrentSchoolYear } from '@/utils/schoolYear'
+  import { getCurrentSchoolYear, isInCurrentSchoolYear, isPastUpdateDeadline } from '@/utils/schoolYear'
 
   const $i18n = useTranslate()
   const router = useRouter()
@@ -178,8 +178,9 @@
     return progress(firebaseStore.parentsDTO.filter(p => p.email), p => emailedParentIds.value.has(p.id))
   })
 
+  // Hidden once the update deadline has passed: parents can no longer be chased for it
   const updatedProgress = computed(() =>
-    progress(firebaseStore.parentsDTO, p => isInCurrentSchoolYear(p.lastUpdated)),
+    isPastUpdateDeadline() ? null : progress(firebaseStore.parentsDTO, p => isInCurrentSchoolYear(p.lastUpdated)),
   )
 
   const noChildrenCount = computed(() => {
