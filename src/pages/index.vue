@@ -84,6 +84,7 @@
       <AdminTodoStrip
         v-if="authStore.isAdmin"
         ref="adminTodoStrip"
+        :account-active="accountActiveProgress"
         :class-assigned="classAssignedProgress"
         :email-sent="emailSentProgress"
         :no-children="noChildrenCount"
@@ -100,6 +101,7 @@
   import { useRoute, useRouter } from 'vue-router'
   import { useTranslate } from '@/composables/useTranslate'
   import { ENTITY_STYLES } from '@/config/entities'
+  import { getFunctionsBaseUrl, secureFetch } from '@/config/functions.js'
   import { db } from '@/firebase'
   import { FeedbackRepository } from '@/repositories/FeedbackRepository'
   import { useAuthStore } from '@/stores/auth'
@@ -137,6 +139,7 @@
         firebaseStore.loadCommitteesDTO(),
         firebaseStore.loadClasses(),
         authStore.isAdmin ? loadAdminTodo() : Promise.resolve(),
+        authStore.isAdmin ? loadAccountStatuses() : Promise.resolve(),
       ])
     } catch (error) {
       console.error('Error during dashboard initialization:', error)
@@ -150,6 +153,8 @@
   // Admin to-do: same rules as the filters on the admin lists the tiles link to
   const emailedParentIds = ref(null)
   const pendingFeedbackCount = ref(null)
+  // Online directory account status by parent ID: 'active' | 'unverified' | 'none'
+  const accountStatuses = ref(null)
 
   async function loadAdminTodo () {
     try {
@@ -169,6 +174,22 @@
     }
   }
 
+  // Separate from the to-do counts so a failure here doesn't hide them
+  async function loadAccountStatuses () {
+    try {
+      const idToken = await authStore.user.getIdToken()
+      const response = await secureFetch(`${getFunctionsBaseUrl()}/getParentAccountStatuses`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` },
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error)
+      accountStatuses.value = new Map(Object.entries(data.statuses))
+    } catch (error) {
+      console.error('Error loading parent account statuses:', error)
+    }
+  }
+
   function progress (items, isDone) {
     return { done: items.filter(item => isDone(item)).length, total: items.length }
   }
@@ -183,6 +204,12 @@
   const updatedProgress = computed(() =>
     isPastUpdateDeadline() ? null : progress(firebaseStore.parentsDTO, p => isInCurrentSchoolYear(p.lastUpdated)),
   )
+
+  // Out of the parents who could have an account: with an email, not opted out
+  const accountActiveProgress = computed(() => {
+    if (!accountStatuses.value) return null
+    return progress(firebaseStore.parentsDTO.filter(p => p.email && !p.optedOut), p => accountStatuses.value.get(p.id) === 'active')
+  })
 
   const noChildrenCount = computed(() => {
     const linkedParentIds = new Set(firebaseStore.studentsDTO.flatMap(s => [s.parent1_id, s.parent2_id]))

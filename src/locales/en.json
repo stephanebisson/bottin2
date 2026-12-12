@@ -225,12 +225,13 @@
     "visitWebsite": "Website of $1",
     "interestCloud": "Parents' interests",
     "interestCloudHint": "Pick an interest to find parents to organize an activity with.",
-    "adminTodo": "To do",
+    "adminFollowUp": "Follow-up",
     "percent": "$1%",
     "progress": {
       "emailSent": "Email sent",
       "updated": "Info updated",
-      "classAssigned": "Class assigned"
+      "classAssigned": "Class assigned",
+      "accountActive": "Accounts activated"
     },
     "todo": {
       "pendingFeedback": "{{PLURAL:$1|pending comment|pending comments}}",

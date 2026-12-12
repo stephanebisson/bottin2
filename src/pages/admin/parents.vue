@@ -522,13 +522,13 @@
   const tablePage = ref(1)
   const recentlyAddedIds = ref([])
 
-  // Filters (email status, submitted and no children can be preset from the URL, e.g. links from the home page)
+  // Filters (email status, submitted, account and no children can be preset from the URL, e.g. links from the home page)
   const route = useRoute()
   const filterSearch = ref('')
   const filterClass = ref(null)
   const filterEmailStatus = ref(route.query.emailStatus === 'notSent' ? 'notSent' : 'all')
   const filterSubmitted = ref(route.query.submitted === 'no' ? 'no' : 'all')
-  const filterAccount = ref('all')
+  const filterAccount = ref(route.query.account === 'notActive' ? 'notActive' : 'all')
   const filterOptedOut = ref(false)
   const filterNoChildren = ref(route.query.noChildren === '1')
 

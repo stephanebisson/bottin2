@@ -225,12 +225,13 @@
     "visitWebsite": "Site web de $1",
     "interestCloud": "Intérêts des parents",
     "interestCloudHint": "Choisissez un intérêt pour trouver des parents avec qui organiser une activité.",
-    "adminTodo": "À faire",
+    "adminFollowUp": "Suivi",
     "percent": "$1 %",
     "progress": {
       "emailSent": "Courriel envoyé",
       "updated": "Infos à jour",
-      "classAssigned": "Classe attribuée"
+      "classAssigned": "Classe attribuée",
+      "accountActive": "Comptes activés"
     },
     "todo": {
       "pendingFeedback": "{{PLURAL:$1|commentaire en attente|commentaires en attente}}",

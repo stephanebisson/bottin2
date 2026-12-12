@@ -194,12 +194,13 @@
     "visitWebsite": "Dashboard page. - Label of the website button on a committee card. - Parameters: $1 = committee name",
     "interestCloud": "Dashboard page. - Title of the cloud of interests parents share",
     "interestCloudHint": "Dashboard page. - Hint under the interest cloud; each interest opens the interests page filtered on it",
-    "adminTodo": "Dashboard page. - Heading of the admin to-do tiles",
-    "percent": "Dashboard admin progress tile. - Percentage, emphasized. - Parameters: $1 = whole number from 0 to 99",
+    "adminFollowUp": "Dashboard page. - Heading of the admin-only tiles: tasks left to do and ongoing tracking",
+    "percent": "Dashboard admin progress tile. - Percentage, emphasized. - Parameters: $1 = whole number from 0 to 100",
     "progress": {
       "emailSent": "Dashboard admin progress tile label: parents with an email address who were sent the update email this school year",
       "updated": "Dashboard admin progress tile label: parents whose info was updated this school year",
-      "classAssigned": "Dashboard admin progress tile label: students assigned to a class"
+      "classAssigned": "Dashboard admin progress tile label: students assigned to a class",
+      "accountActive": "Dashboard admin progress tile label: parents with an email who have not opted out and whose online directory account is activated (email verified)"
     },
     "todo": {
       "pendingFeedback": "Dashboard admin tile, shown after the count. - Parameters: $1 = count",

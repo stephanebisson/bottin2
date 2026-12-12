@@ -8,7 +8,7 @@
   >
     <div class="text-title-small text-medium-emphasis mb-2">
       <v-icon class="me-1" size="small">mdi-shield-account</v-icon>
-      {{ $i18n('dashboard.adminTodo') }}
+      {{ $i18n('dashboard.adminFollowUp') }}
     </div>
 
     <v-row density="compact">
@@ -20,7 +20,7 @@
       >
         <v-card
           class="h-100"
-          color="warning"
+          :color="item.color"
           :to="item.to"
           variant="tonal"
         >
@@ -62,7 +62,8 @@
 <script setup>
   import { computed } from 'vue'
 
-  // Each value is null while loading; only cards with something left to do are shown.
+  // Each value is null while loading. To-do cards (warning color) are shown only while
+  // something is left to do; tracking cards (primary color) are always shown.
   // Progress values are { done, total }.
   const props = defineProps({
     emailSent: { type: Object, default: null },
@@ -70,14 +71,16 @@
     classAssigned: { type: Object, default: null },
     noChildren: { type: Number, default: null },
     pendingFeedback: { type: Number, default: null },
+    accountActive: { type: Object, default: null },
   })
 
   const progressItems = computed(() => [
-    { key: 'emailSent', progress: props.emailSent, to: '/admin/parents?emailStatus=notSent' },
-    { key: 'updated', progress: props.updated, to: '/admin/parents?submitted=no' },
-    { key: 'classAssigned', progress: props.classAssigned, to: '/admin/students?unassigned=1' },
+    { key: 'emailSent', progress: props.emailSent, to: '/admin/parents?emailStatus=notSent', color: 'warning' },
+    { key: 'updated', progress: props.updated, to: '/admin/parents?submitted=no', color: 'warning' },
+    { key: 'classAssigned', progress: props.classAssigned, to: '/admin/students?unassigned=1', color: 'warning' },
+    { key: 'accountActive', progress: props.accountActive, to: '/admin/parents?account=notActive', color: 'primary', tracking: true },
   ]
-    .filter(item => item.progress && item.progress.done < item.progress.total)
+    .filter(item => item.progress?.total > 0 && (item.tracking || item.progress.done < item.progress.total))
     // Rounded down so an unfinished task never shows 100%
     .map(({ progress, ...item }) => ({ ...item, ...progress, percent: Math.floor(progress.done / progress.total * 100) })))
 
