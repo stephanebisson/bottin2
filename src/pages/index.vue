@@ -173,8 +173,9 @@
     return { done: items.filter(item => isDone(item)).length, total: items.length }
   }
 
+  // Hidden once the update deadline has passed: update emails can no longer be sent
   const emailSentProgress = computed(() => {
-    if (!emailedParentIds.value) return null
+    if (!emailedParentIds.value || isPastUpdateDeadline()) return null
     return progress(firebaseStore.parentsDTO.filter(p => p.email), p => emailedParentIds.value.has(p.id))
   })
 
