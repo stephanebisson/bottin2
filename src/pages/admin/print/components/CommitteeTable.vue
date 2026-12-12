@@ -28,7 +28,7 @@
               </td>
 
               <td class="email-cell">
-                <PrintEmail :email="member.email || ''" :one-line="compact" />
+                <PrintEmail :email="member.email || ''" one-line />
               </td>
             </template>
           </tr>
@@ -54,7 +54,7 @@
             </td>
 
             <td class="email-cell">
-              <PrintEmail :email="member.email || ''" :one-line="compact" />
+              <PrintEmail :email="member.email || ''" one-line />
             </td>
           </template>
         </tr>
@@ -91,19 +91,23 @@
 </script>
 
 <style scoped>
-/* Full Committee Table */
-.committee-table {
+/* Same columns on every committee page of the booklet: name on the left (takes the rest, wraps
+   first), phone at a fixed position in the middle, email right-aligned on one line (a longer email
+   widens its column at the name's expense) */
+.committee-table,
+.committee-table-compact {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--print-size-contact);
   line-height: 1.2;
 }
 
-.committee-table tbody tr {
-  border-bottom: none;
+.committee-table-compact {
+  margin-bottom: 0.35rem;
 }
 
-.committee-table td {
+.committee-table td,
+.committee-table-compact td {
   padding: 0.25rem 0.35rem;
   vertical-align: top;
 }
@@ -124,57 +128,28 @@
   padding: 0.25rem 0.35rem !important;
 }
 
-/* Member rows */
-.member-row {
-  border-bottom: none;
-}
-
 .member-name-cell {
-  width: 38%;
-  font-size: var(--print-size-contact);
-  line-height: 1.2;
+  width: auto;
+  text-align: left;
 }
 
+/* Wide enough for "(514) 555-1234" */
 .phone-cell {
-  width: 20%;
+  width: 8.5em;
   white-space: nowrap;
+  text-align: left;
 }
 
 .email-cell {
   width: 42%;
-  word-break: break-word;
-}
-
-/* Compact Committee Table (one per committee): phone and email take their width on one line,
-   the name the rest */
-.committee-table-compact .member-name-cell {
-  width: auto;
-}
-
-.committee-table-compact .phone-cell,
-.committee-table-compact .email-cell {
-  width: 1%;
   white-space: nowrap;
+  text-align: right;
 }
 
-.committee-table-compact {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--print-size-contact);
-  margin-bottom: 0.35rem;
-}
-
-.committee-table-compact tbody tr {
-  border-bottom: none;
-}
-
-.committee-table-compact td {
-  padding: 0.25rem 0.35rem;
-  vertical-align: top;
-}
-
+/* Fèves: grade and teacher start where phones start */
 .student-class-cell {
   white-space: nowrap;
+  text-align: left;
 }
 
 .member-bold {
