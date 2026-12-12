@@ -19,7 +19,8 @@ export const SCHOOL_LOCATION = {
 // Daily schedule, the same every school day, split at lunch. Times are 24-hour
 // "HH:MM", formatted per language by formatScheduleTime. Items are either
 // { type: 'note', text: { fr, en } } or { type: 'entry', time, until?, what: { fr, en }, exception? },
-// where exception { day: { fr, en }, time } is the one day the time differs.
+// where exception { day: { fr, en }, time } or { day, text: { fr, en } } is the one day it differs:
+// another time, or words such as "Aucune" when it does not happen that day.
 export const SCHOOL_SCHEDULE = [
   {
     title: { fr: 'Matin', en: 'Morning' },
@@ -34,7 +35,13 @@ export const SCHOOL_SCHEDULE = [
     title: { fr: 'Après-midi', en: 'Afternoon' },
     items: [
       { type: 'entry', time: '13:10', what: { fr: 'Entrée des élèves', en: 'Students come in' } },
-      { type: 'entry', time: '14:18', until: '14:33', what: { fr: 'Récréation', en: 'Recess' } },
+      {
+        type: 'entry',
+        time: '14:18',
+        until: '14:33',
+        what: { fr: 'Récréation', en: 'Recess' },
+        exception: { day: { fr: 'Mercredi', en: 'Wednesday' }, text: { fr: 'Aucune', en: 'None' } },
+      },
       {
         type: 'entry',
         time: '15:35',

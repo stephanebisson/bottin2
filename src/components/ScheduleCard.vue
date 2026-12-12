@@ -31,7 +31,7 @@
               <!-- The one day this time differs, right under the usual time -->
               <div v-if="item.exception" class="d-flex ga-3 text-body-small text-medium-emphasis">
                 <span class="flex-grow-1 ps-3">{{ item.exception.day[locale] }}</span>
-                <span class="time">{{ formatScheduleTime(item.exception, locale) }}</span>
+                <span class="time">{{ item.exception.text?.[locale] ?? formatScheduleTime(item.exception, locale) }}</span>
               </div>
             </div>
           </template>

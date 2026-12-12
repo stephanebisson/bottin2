@@ -16,7 +16,7 @@
 
           <!-- The one day this time differs, right under the usual time -->
           <template v-if="item.exception">
-            <span class="time exception">{{ formatScheduleTime(item.exception, 'fr') }}</span>
+            <span class="time exception">{{ item.exception.text?.fr ?? formatScheduleTime(item.exception, 'fr') }}</span>
             <span class="what exception">{{ item.exception.day.fr }}</span>
           </template>
         </div>
