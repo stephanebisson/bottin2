@@ -4,15 +4,21 @@
       <h1 class="section-title">Horaire</h1>
     </div>
 
-    <template v-for="(section, index) in schedule" :key="index">
-      <h2>{{ section.title }}</h2>
+    <template v-for="(section, index) in SCHOOL_SCHEDULE" :key="index">
+      <h2>{{ section.title.fr }}</h2>
 
       <template v-for="(item, itemIndex) in section.items" :key="itemIndex">
-        <p v-if="item.type === 'note'">{{ item.text }}</p>
+        <p v-if="item.type === 'note'">{{ item.text.fr }}</p>
 
         <div v-else-if="item.type === 'entry'" class="schedule-entry">
-          <span class="time">{{ item.time }}</span>
-          <span class="what">{{ item.what }}</span>
+          <span class="time">{{ formatScheduleTime(item, 'fr') }}</span>
+          <span class="what">{{ item.what.fr }}</span>
+
+          <!-- The one day this time differs, right under the usual time -->
+          <template v-if="item.exception">
+            <span class="time exception">{{ formatScheduleTime(item.exception, 'fr') }}</span>
+            <span class="what exception">{{ item.exception.day.fr }}</span>
+          </template>
         </div>
       </template>
     </template>
@@ -20,29 +26,8 @@
 </template>
 
 <script setup>
+  import { formatScheduleTime, SCHOOL_SCHEDULE } from '@/config/school'
   import PrintPage from './PrintPage.vue'
-
-  const schedule = [
-    {
-      title: 'Lundi, mardi, jeudi, vendredi',
-      items: [
-        { type: 'note', text: 'Surveillance dans la cour à partir de 8 h 08' },
-        { type: 'entry', time: '8 h 13', what: 'Entrée des élèves' },
-        { type: 'entry', time: '10 h 30 à 10 h 45', what: 'Récréation' },
-        { type: 'entry', time: '11 h 47', what: 'Fin des cours' },
-        { type: 'note', text: 'Période du dîner' },
-        { type: 'entry', time: '13 h 10', what: 'Entrée des élèves' },
-        { type: 'entry', time: '14 h 18 à 14 h 33', what: 'Récréation' },
-        { type: 'entry', time: '15 h 35', what: 'Fin des cours' },
-      ],
-    },
-    {
-      title: 'Mercredi',
-      items: [
-        { type: 'entry', time: '14 h 30', what: 'Fin des cours' },
-      ],
-    },
-  ]
 </script>
 
 <style scoped>
@@ -74,7 +59,7 @@ p {
 .schedule-entry {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 1.4rem;
+  gap: 0.2rem 1.4rem;
   margin: 0.5rem 0;
   padding: 0.5rem 0;
   border-bottom: 1px solid #e0e0e0;
@@ -94,6 +79,21 @@ p {
   font-weight: 500;
   color: #000;
   order: 1;
+}
+
+/* The exception sits on its own grid row, under the usual time, a step quieter */
+.schedule-entry .exception {
+  font-size: var(--print-size-text);
+  font-weight: 500;
+}
+
+.schedule-entry .what.exception {
+  grid-area: 2 / 1;
+  padding-left: 1rem;
+}
+
+.schedule-entry .time.exception {
+  grid-area: 2 / 2;
 }
 
 /* Add some spacing between sections */

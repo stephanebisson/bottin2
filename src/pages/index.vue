@@ -48,6 +48,8 @@
 
         <ContactCards />
 
+        <ScheduleCard />
+
         <!-- Navigation Tiles -->
         <v-row>
           <v-col
