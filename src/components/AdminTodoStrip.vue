@@ -81,8 +81,13 @@
     { key: 'accountActive', progress: props.accountActive, to: '/admin/parents?account=notActive', color: 'primary', tracking: true },
   ]
     .filter(item => item.progress?.total > 0 && (item.tracking || item.progress.done < item.progress.total))
-    // Rounded down so an unfinished task never shows 100%
-    .map(({ progress, ...item }) => ({ ...item, ...progress, percent: Math.floor(progress.done / progress.total * 100) })))
+    .map(({ progress, ...item }) => ({ ...item, ...progress, percent: percentOf(progress) })))
+
+  // 0% only when nothing is done and 100% only when everything is, e.g. 1/176 shows 1%, 175/176 shows 99%
+  function percentOf ({ done, total }) {
+    if (done === 0 || done === total) return done === 0 ? 0 : 100
+    return Math.min(99, Math.max(1, Math.round(done / total * 100)))
+  }
 
   const countItems = computed(() => [
     { key: 'noChildren', count: props.noChildren, to: '/admin/parents?noChildren=1' },
