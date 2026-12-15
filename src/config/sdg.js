@@ -5,5 +5,5 @@ export const SDG_INFO = {
   phone: '5145965425',
   mainPhone: '5145965680', // General line of the service de garde; phone is L'Enfantaisie's own
   email: 'ndg.sdg@csdm.qc.ca',
-  url: 'etoile-filante.csdm.ca/services/service-de-garde',
+  url: 'etoile-filante.cssdm.gouv.qc.ca/services/service-de-garde',
 }

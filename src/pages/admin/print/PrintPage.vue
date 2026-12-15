@@ -23,7 +23,7 @@
     <!-- Manual page footer (replaces @page @bottom-center) -->
     <div v-if="!noFooter && !measure" class="page-footer">
       <span class="page-number-left"><span class="page-number" /></span>
-      <span class="footer-center">Le Bottin de L'Étoile filante {{ schoolYear }}</span>
+      <span class="footer-center">Le Bottin de l'Étoile filante {{ schoolYear }}</span>
       <span class="page-number-right"><span class="page-number" /></span>
     </div>
 

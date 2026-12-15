@@ -20,7 +20,7 @@
         <div class="sdg-address">{{ SDG_INFO.addressLine1 }}</div>
         <div class="sdg-address">{{ SDG_INFO.addressLine2 }}</div>
         <div class="sdg-email">{{ SDG_INFO.email }}</div>
-        <div class="sdg-url">{{ SDG_INFO.url }}</div>
+        <div class="sdg-url">{{ sdgUrlSite }}<wbr>{{ sdgUrlPath }}</div>
       </div>
     </div>
 
@@ -51,6 +51,10 @@
       default: '',
     },
   })
+
+  // The URL is too long for one line: let it wrap after the site, not at a hyphen
+  const sdgUrlSite = SDG_INFO.url.split('/', 1)[0]
+  const sdgUrlPath = SDG_INFO.url.slice(sdgUrlSite.length)
 
   // EF staff: title, name, email; SDG: responsables with phones, éducateurs with titles
   function tableVariant (subgroup) {

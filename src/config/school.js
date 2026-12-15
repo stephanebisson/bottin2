@@ -8,7 +8,7 @@
 export const SCHOOL_LOCATION = {
   name: 'Étoile filante',
   address: '5619, chemin de la Côte-Saint-Antoine',
-  city: 'Montreal',
+  city: 'Montréal',
   postal_code: 'H4A 1R5', // TODO: Update with actual postal code
   province: 'Québec',
   country: 'Canada',

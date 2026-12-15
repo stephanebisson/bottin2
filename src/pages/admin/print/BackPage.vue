@@ -4,7 +4,7 @@
       <div class="resources-section">
         <div class="resource-item">
           <h3 class="resource-title">Site web CSSDM</h3>
-          <p class="resource-link">etoile-filante.csdm.ca</p>
+          <p class="resource-link">etoile-filante.cssdm.gouv.qc.ca</p>
         </div>
 
         <div class="resource-item">
@@ -24,7 +24,7 @@
 
         <div class="resource-item">
           <h3 class="resource-title">Service de garde</h3>
-          <p class="resource-link">etoile-filante.csdm.ca/services/service-de-garde/</p>
+          <p class="resource-link">etoile-filante.cssdm.gouv.qc.ca/services/service-de-garde</p>
         </div>
       </div>
 

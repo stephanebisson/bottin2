@@ -24,6 +24,8 @@
         :role-groups="[roleGroup]"
       />
     </div>
+
+    <p v-else class="committee-empty">Aucun membre pour le moment.</p>
   </div>
 </template>
 
@@ -96,6 +98,13 @@
 
 .committee-section-compact {
   margin-bottom: 0.7rem;
+}
+
+.committee-empty {
+  font-size: var(--print-size-contact);
+  font-style: italic;
+  margin: 0 0 0.7rem;
+  padding-left: 0.4rem;
 }
 
 /* Separator between roles, as on the full committee pages (no extra space: the line is enough) */
