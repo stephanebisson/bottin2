@@ -20,7 +20,7 @@
         <div class="sdg-address">{{ SDG_INFO.addressLine1 }}</div>
         <div class="sdg-address">{{ SDG_INFO.addressLine2 }}</div>
         <div class="sdg-email">{{ SDG_INFO.email }}</div>
-        <div class="sdg-url">{{ sdgUrlSite }}<wbr>{{ sdgUrlPath }}</div>
+        <div class="sdg-url"><span class="nowrap">{{ sdgUrlSite }}</span><wbr><span class="nowrap">{{ sdgUrlPath }}</span></div>
       </div>
     </div>
 
@@ -52,7 +52,7 @@
     },
   })
 
-  // The URL is too long for one line: let it wrap after the site, not at a hyphen
+  // The URL is too long for one line: it may only wrap after the site, never at a hyphen
   const sdgUrlSite = SDG_INFO.url.split('/', 1)[0]
   const sdgUrlPath = SDG_INFO.url.slice(sdgUrlSite.length)
 
@@ -147,5 +147,9 @@ table.subgroup-members {
   font-size: var(--print-size-contact);
   color: #000;
   font-style: italic;
+}
+
+.sdg-url .nowrap {
+  white-space: nowrap;
 }
 </style>
