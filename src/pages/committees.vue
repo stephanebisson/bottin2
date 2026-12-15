@@ -268,6 +268,8 @@
   definePage({ meta: { titleKey: 'committees.title' } })
 
   const MEMBER_TYPE_ORDER = ['parent', 'staff', 'student', 'unknown']
+  // Grandparents are grouped with the parents
+  const typeRank = member => MEMBER_TYPE_ORDER.indexOf(member.memberType === 'grandparent' ? 'parent' : member.memberType)
 
   const bananaI18n = useI18n()
   const searchQuery = ref('')
@@ -300,6 +302,14 @@
               }
 
               break
+            }
+            case 'grandparent': {
+              // No record of their own: name, email and phone are on the member document
+              return {
+                ...member,
+                fullName: `${member.first_name} ${member.last_name}`.trim(),
+                memberType: 'grandparent',
+              }
             }
             case 'staff': {
               const staffMatch = firebaseStore.staffDTO.find(s => s.id === member.memberId)
@@ -344,8 +354,8 @@
         })
         .toSorted((a, b) => {
           // First sort by member type (parents, then staff, then students, unknown last)
-          if (a.memberType !== b.memberType) {
-            return MEMBER_TYPE_ORDER.indexOf(a.memberType) - MEMBER_TYPE_ORDER.indexOf(b.memberType)
+          if (typeRank(a) !== typeRank(b)) {
+            return typeRank(a) - typeRank(b)
           }
 
           // Then by the committee's role order; roles not in it (old data) come last
@@ -362,7 +372,7 @@
         })
 
       // Separate members by type for grouped display
-      const parentMembers = enrichedMembers.filter(member => member.memberType === 'parent')
+      const parentMembers = enrichedMembers.filter(member => member.memberType === 'parent' || member.memberType === 'grandparent')
       const staffMembers = enrichedMembers.filter(member => member.memberType === 'staff')
       const studentMembers = enrichedMembers.filter(member => member.memberType === 'student')
       const unknownMembers = enrichedMembers.filter(member => member.memberType === 'unknown')

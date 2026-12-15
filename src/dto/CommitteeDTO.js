@@ -3,7 +3,7 @@
  * Handles data validation, transformation, and standardization for committee records
  * Members are stored in a subcollection: committees/{committeeId}/members/{memberId}
  */
-import { STUDENT_MEMBER_ROLE } from '@/config/committees'
+import { STUDENT_MEMBER_ROLE } from '../config/committees.js'
 
 export class CommitteeDTO {
   constructor (data = {}) {
@@ -36,6 +36,7 @@ export class CommitteeDTO {
    * Each member has: memberId (the parent/staff/student ID), role, member_type
    * Email is NOT stored in the member document - it comes from parent/staff lookup
    * Students always have the student member role (older records say 'Membre')
+   * Grandparents have no record of their own: their name, email and phone are stored on the member document
    */
   sanitizeMembers (members) {
     if (!Array.isArray(members)) {
@@ -52,6 +53,11 @@ export class CommitteeDTO {
           member_type: memberType,
           // Email may be added later during enrichment
           email: member.email ? this.sanitizeString(member.email).toLowerCase() : null,
+          ...(memberType === 'grandparent' && {
+            first_name: this.sanitizeString(member.first_name),
+            last_name: this.sanitizeString(member.last_name),
+            phone: this.sanitizeString(member.phone).replace(/\D/g, ''),
+          }),
         }
       })
       .filter(member => member.memberId && member.memberId.length > 0)
@@ -83,10 +89,10 @@ export class CommitteeDTO {
   }
 
   /**
-   * Get parent members only
+   * Get parent members only (grandparents are grouped with the parents)
    */
   get parentMembers () {
-    return this.members.filter(m => m.member_type === 'parent')
+    return this.members.filter(m => m.member_type === 'parent' || m.member_type === 'grandparent')
   }
 
   /**
@@ -107,7 +113,7 @@ export class CommitteeDTO {
    * Check if committee has mixed member types
    */
   get hasMixedMemberTypes () {
-    const hasParents = this.members.some(m => m.member_type === 'parent')
+    const hasParents = this.parentMembers.length > 0
     const hasStaff = this.members.some(m => m.member_type === 'staff')
     return hasParents && hasStaff
   }
@@ -151,11 +157,19 @@ export class CommitteeDTO {
   /**
    * Transform a single member for Firestore subcollection storage
    * Note: email is NOT stored in the member document - only in parent/staff collections
+   * (except for grandparents, who have no record of their own: name, email and phone are stored here)
    */
   static memberToFirestore (member) {
+    const memberType = member.member_type.toLowerCase()
     return {
       role: member.role,
-      member_type: member.member_type.toLowerCase(),
+      member_type: memberType,
+      ...(memberType === 'grandparent' && {
+        first_name: String(member.first_name ?? '').trim(),
+        last_name: String(member.last_name ?? '').trim(),
+        email: String(member.email ?? '').trim().toLowerCase(),
+        phone: String(member.phone ?? '').replace(/\D/g, ''),
+      }),
     }
   }
 

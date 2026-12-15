@@ -189,6 +189,8 @@
 
   // Committees with enriched member information
   const MEMBER_TYPE_ORDER = ['parent', 'staff', 'student', 'unknown']
+  // Grandparents are grouped with the parents
+  const typeRank = member => MEMBER_TYPE_ORDER.indexOf(member.memberType === 'grandparent' ? 'parent' : member.memberType)
   const enrichedCommittees = computed(() => {
     return firebaseStore.committeesDTO.map(committee => {
       // Enrich members with full information from parents and staff
@@ -210,6 +212,15 @@
               }
 
               break
+            }
+            case 'grandparent': {
+              // No record of their own: name, email and phone are on the member document
+              return {
+                ...member,
+                fullName: `${member.first_name} ${member.last_name}`.trim(),
+                memberType: 'grandparent',
+                isLead: LEAD_ROLES.includes(member.role),
+              }
             }
             case 'staff': {
               const staffMatch = firebaseStore.staffDTO.find(s => s.id === member.memberId)
@@ -265,8 +276,8 @@
             return byRole === 0 ? a.fullName.localeCompare(b.fullName) : byRole
           }
           // Then by member type (parents, then staff, then students, unknown last)
-          if (a.memberType !== b.memberType) {
-            return MEMBER_TYPE_ORDER.indexOf(a.memberType) - MEMBER_TYPE_ORDER.indexOf(b.memberType)
+          if (typeRank(a) !== typeRank(b)) {
+            return typeRank(a) - typeRank(b)
           }
           // Students (fèves) by class (keeps classes together), then level, then name
           if (a.memberType === 'student') {
@@ -280,7 +291,7 @@
         })
 
       // Separate members by type
-      const parentMembers = enrichedMembers.filter(member => member.memberType === 'parent')
+      const parentMembers = enrichedMembers.filter(member => member.memberType === 'parent' || member.memberType === 'grandparent')
       const staffMembers = enrichedMembers.filter(member => member.memberType === 'staff')
       const studentMembers = enrichedMembers.filter(member => member.memberType === 'student')
       const unknownMembers = enrichedMembers.filter(member => member.memberType === 'unknown')

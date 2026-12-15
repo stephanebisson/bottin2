@@ -146,7 +146,7 @@
   })
 
   const memberTypeColor = computed(() => ({ staff: 'staff', student: 'feve' })[props.memberType] || 'grey')
-  const memberTypeLabelKey = computed(() => ({ staff: 'committees.staff', student: 'committees.student' })[props.memberType] || 'committees.parent')
+  const memberTypeLabelKey = computed(() => ({ staff: 'committees.staff', student: 'committees.student', grandparent: 'committees.grandparent' })[props.memberType] || 'committees.parent')
 
   const parentName = computed(() => {
     if (props.parent.fullName) {

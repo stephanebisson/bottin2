@@ -75,7 +75,11 @@
     "tokens:cleanup:dev": "NODE_ENV=development node scripts/remove-expired-tokens.js",
     "tokens:cleanup:prod": "NODE_ENV=production node scripts/remove-expired-tokens.js",
     "tokens:cleanup:dev:dry-run": "NODE_ENV=development node scripts/remove-expired-tokens.js --dry-run",
-    "tokens:cleanup:prod:dry-run": "NODE_ENV=production node scripts/remove-expired-tokens.js --dry-run"
+    "tokens:cleanup:prod:dry-run": "NODE_ENV=production node scripts/remove-expired-tokens.js --dry-run",
+    "committee:grandparent:dev": "NODE_ENV=development node scripts/add-grandparent.js",
+    "committee:grandparent:prod": "NODE_ENV=production node scripts/add-grandparent.js",
+    "committee:grandparent:dev:dry-run": "NODE_ENV=development node scripts/add-grandparent.js --dry-run",
+    "committee:grandparent:prod:dry-run": "NODE_ENV=production node scripts/add-grandparent.js --dry-run"
   },
   "dependencies": {
     "@mdi/font": "7.4.47",

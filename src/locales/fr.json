@@ -157,6 +157,7 @@
     "viewMembers": "Voir les membres",
     "noMembersFound": "Aucun membre trouvé pour ce comité",
     "parent": "Parent",
+    "grandparent": "Grand-parent",
     "staff": "Personnel",
     "student": "Élève",
     "memberCount": "{{PLURAL:$1|$1 membre|$1 membres}}",

@@ -157,6 +157,7 @@
     "viewMembers": "View Members",
     "noMembersFound": "No members found for this committee",
     "parent": "Parent",
+    "grandparent": "Grandparent",
     "staff": "Staff",
     "student": "Student",
     "memberCount": "{{PLURAL:$1|$1 member|$1 members}}",

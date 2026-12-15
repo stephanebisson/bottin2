@@ -158,6 +158,7 @@
     "viewMembers": "Committees page",
     "noMembersFound": "Committees page",
     "parent": "Committees page",
+    "grandparent": "Committees page: label of a committee member who is a grandparent (no record of their own; shown with the parents)",
     "staff": "Committees page",
     "memberCount": "Committees page. - Parameters: $1 = count. - Supports plural forms based on count. - Displays count of items",
     "membersHeader": "Committees page",

@@ -68,7 +68,7 @@
                     size="small"
                     variant="tonal"
                   >
-                    {{ member.memberType === 'staff' ? $i18n('committees.staff') : member.memberType === 'student' ? $i18n('committees.student') : $i18n('committees.parent') }}
+                    {{ $i18n(memberTypeLabelKey(member.memberType)) }}
                   </v-chip>
                 </div>
 
@@ -253,6 +253,10 @@
         role: member.role,
         memberType: member.memberType,
         classLabel: member.classLabel,
+        // Grandparents have no record of their own: their name and phone are kept on the member document
+        firstName: member.first_name,
+        lastName: member.last_name,
+        phone: member.phone,
       }))
 
       // Store original state for change detection
@@ -311,6 +315,10 @@
       newMemberRole.value = roleItems.value[0]?.value || ''
     }
   })
+
+  function memberTypeLabelKey (memberType) {
+    return ({ staff: 'committees.staff', student: 'committees.student', grandparent: 'committees.grandparent' })[memberType] || 'committees.parent'
+  }
 
   // Labels are built only for shown results (a student's needs their class)
   function withLabel (user) {
@@ -389,6 +397,7 @@
         memberId: m.memberId, // Already have the parent/staff ID
         role: m.role,
         member_type: m.memberType,
+        ...(m.memberType === 'grandparent' && { first_name: m.firstName, last_name: m.lastName, email: m.email, phone: m.phone }),
       }))
 
       await firebaseStore.committeeRepository.replaceMembers(
