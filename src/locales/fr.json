@@ -26,7 +26,8 @@
     },
     "profile": "Mon profil",
     "schoolDirectory": "Bottin Étoile filante",
-    "pleaseLogin": "Veuillez vous connecter pour accéder au bottin"
+    "pleaseLogin": "Veuillez vous connecter pour accéder au bottin",
+    "calendar": "Calendrier"
   },
   "common": {
     "loading": "Chargement…",
@@ -1054,5 +1055,108 @@
     "langues_vivantes": "Langues",
     "traduction": "Traduction",
     "droit": "Droit"
+  },
+  "events": {
+    "title": "Calendrier",
+    "upcoming": "À venir",
+    "viewCalendar": "Voir le calendrier",
+    "nothingUpcoming": "Rien à venir dans les deux prochaines semaines.",
+    "add": "Ajouter",
+    "edit": "Modifier",
+    "cancelEvent": "Annuler l'événement",
+    "restore": "Rétablir",
+    "cancelled": "Annulé",
+    "deleteTitle": "Supprimer l'événement ?",
+    "deleteConfirm": "Il disparaîtra du calendrier avec son historique. Pour le garder visible, annulez-le plutôt.",
+    "noEvents": "Aucun événement à venir cette année.",
+    "showPast": "Afficher les événements passés ($1)",
+    "hidePast": "Masquer les événements passés",
+    "noSchool": "Pas d'école",
+    "noSchoolOn": "Pas d'école $1",
+    "notFound": "Cet événement n'existe pas ou a été supprimé.",
+    "readOnly": "Mettez l'app à jour pour modifier cet événement.",
+    "dismiss": "Masquer",
+    "type": {
+      "pedagogicalDay": "Journée pédagogique",
+      "holiday": "Congé",
+      "unknown": "Événement"
+    },
+    "field": {
+      "title": "Titre",
+      "description": "Description",
+      "startDate": "Date",
+      "endDate": "Dernier jour",
+      "status": "Statut",
+      "audience": "Pour qui",
+      "theme": "Thème",
+      "activities": "Activités",
+      "daycareStatus": "Service de garde",
+      "daycareRegistration": "Inscription au service de garde",
+      "attendanceOptions": "Choix de présence",
+      "attendanceResponses": "Présence",
+      "dismissed": "Éléments masqués"
+    },
+    "daycare": {
+      "open": "Service de garde ouvert",
+      "closed": "Service de garde fermé",
+      "unknown": "Service de garde à confirmer"
+    },
+    "daycareStatus": {
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "unknown": "À confirmer"
+    },
+    "registration": {
+      "opensAt": "Début des inscriptions",
+      "closesAt": "Fin des inscriptions",
+      "url": "Lien d'inscription",
+      "signUp": "S'inscrire au service de garde",
+      "opensOn": "Inscription au service de garde à partir du $1 à $2",
+      "closed": "Inscriptions au service de garde terminées"
+    },
+    "closes": {
+      "hours": "Ferme dans $1 h",
+      "today": "Ferme aujourd'hui à $1",
+      "tomorrow": "Ferme demain à $1",
+      "date": "Ferme le $1 à $2"
+    },
+    "attendance": {
+      "title": "Présence",
+      "notGoing": "N'y va pas",
+      "addOption": "Ajouter un choix",
+      "option": "Choix $1",
+      "optionsHint": "Où les enfants peuvent aller ce jour-là, par exemple « Activité à l'école » ou « Sortie au Biodôme ». Les parents répondent pour chaque enfant."
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucune modification.",
+      "created": "$1 a créé l'événement",
+      "changed": "$1 a modifié : $2",
+      "someone": "Quelqu'un",
+      "aChild": "Un enfant",
+      "answerRemoved": "réponse retirée"
+    },
+    "form": {
+      "newTitle": "Nouvel événement",
+      "editTitle": "Modifier l'événement",
+      "type": "Type",
+      "titleHint": "Facultatif : sinon le nom du type",
+      "date": "Date",
+      "startDate": "Premier jour",
+      "endDate": "Dernier jour",
+      "multiDay": "Plusieurs jours"
+    },
+    "error": {
+      "type": "Choisissez un type.",
+      "startDate": "Choisissez une date.",
+      "endDate": "Le dernier jour doit suivre le premier.",
+      "registrationDates": "Indiquez le début et la fin des inscriptions.",
+      "registrationOrder": "La fin des inscriptions doit suivre le début.",
+      "registrationUrl": "Le lien d'inscription doit commencer par https://",
+      "save": "L'enregistrement a échoué. Réessayez."
+    },
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "today": "Aujourd'hui"
   }
 }

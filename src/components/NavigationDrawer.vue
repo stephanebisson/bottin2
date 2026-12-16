@@ -124,6 +124,11 @@
         to: '/',
       },
       {
+        title: $i18n('nav.calendar'),
+        icon: 'mdi-calendar-month',
+        to: '/calendar',
+      },
+      {
         title: $i18n('nav.classes'),
         icon: 'mdi-school',
         to: '/classes',

@@ -41,3 +41,62 @@ export function toDate (value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? null : date
 }
+
+const HOUR = 60 * 60 * 1000
+
+// "vendredi 14 février", or "14 février" with weekday: false
+export function formatEventDate (date, locale = 'fr', { weekday = true, year = false } = {}) {
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
+    weekday: weekday ? 'long' : undefined,
+    day: 'numeric',
+    month: 'long',
+    year: year ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
+// One day, or "du 2 au 13 mars"
+export function formatEventDates (event, locale = 'fr') {
+  if (!event.isMultiDay) {
+    return formatEventDate(event.startDate, locale)
+  }
+  const from = formatEventDate(event.startDate, locale, { weekday: false })
+  const to = formatEventDate(event.endDate, locale, { weekday: false })
+  return locale === 'fr' ? `du ${from} au ${to}` : `${from} to ${to}`
+}
+
+// "23 h 59" / "11:59 p.m.", school time
+export function formatTime (date, locale = 'fr') {
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
+    hour: 'numeric', minute: '2-digit', timeZone: SCHOOL_TIME_ZONE,
+  }).format(date)
+}
+
+/**
+ * When a deadline falls, relative to now, for the i18n key `events.closes.<when>`:
+ * { when: 'hours', value: 5 } | { when: 'today' | 'tomorrow', value: time } | { when: 'date', value: date, time }
+ */
+export function describeDeadline (deadline, now = new Date(), locale = 'fr') {
+  const hours = Math.ceil((deadline - now) / HOUR)
+  if (hours <= 12) {
+    return { when: 'hours', value: Math.max(hours, 1) }
+  }
+  const days = daysBetween(schoolDate(now), schoolDate(deadline))
+  const time = formatTime(deadline, locale)
+  if (days === 0) {
+    return { when: 'today', value: time }
+  }
+  if (days === 1) {
+    return { when: 'tomorrow', value: time }
+  }
+  return { when: 'date', value: formatEventDate(schoolDate(deadline), locale), time }
+}
+
+// For a datetime-local input: "2027-02-05T23:59" in the browser's time zone
+export function toDateTimeInput (date) {
+  if (!date) {
+    return ''
+  }
+  const pad = number => String(number).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

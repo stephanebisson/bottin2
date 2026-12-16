@@ -40,6 +40,8 @@
     <!-- Dashboard Content -->
     <v-row v-else-if="!firebaseStore.classesLoading">
       <v-col cols="12" md>
+        <UpcomingCard />
+
         <MyFamilyCard />
 
         <MyCommitteesCard />
@@ -138,6 +140,7 @@
         firebaseStore.loadStaffDTO(),
         firebaseStore.loadCommitteesDTO(),
         firebaseStore.loadClasses(),
+        firebaseStore.loadEventsDTO(),
         authStore.isAdmin ? loadAdminTodo() : Promise.resolve(),
         authStore.isAdmin ? loadAccountStatuses() : Promise.resolve(),
       ])

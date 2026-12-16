@@ -26,7 +26,8 @@
     },
     "profile": "My Profile",
     "schoolDirectory": "Bottin Étoile filante",
-    "pleaseLogin": "Please log in to access the directory"
+    "pleaseLogin": "Please log in to access the directory",
+    "calendar": "Calendar"
   },
   "common": {
     "loading": "Loading…",
@@ -1047,5 +1048,108 @@
     "langues_vivantes": "Languages",
     "traduction": "Translation",
     "droit": "Law"
+  },
+  "events": {
+    "title": "Calendar",
+    "upcoming": "Coming up",
+    "viewCalendar": "View calendar",
+    "nothingUpcoming": "Nothing coming up in the next two weeks.",
+    "add": "Add",
+    "edit": "Edit",
+    "cancelEvent": "Cancel event",
+    "restore": "Restore",
+    "cancelled": "Cancelled",
+    "deleteTitle": "Delete the event?",
+    "deleteConfirm": "It will disappear from the calendar along with its history. To keep it visible, cancel it instead.",
+    "noEvents": "No upcoming events this year.",
+    "showPast": "Show past events ($1)",
+    "hidePast": "Hide past events",
+    "noSchool": "No school",
+    "noSchoolOn": "No school $1",
+    "notFound": "This event doesn't exist or was deleted.",
+    "readOnly": "Update the app to edit this event.",
+    "dismiss": "Hide",
+    "type": {
+      "pedagogicalDay": "Pedagogical day",
+      "holiday": "Holiday",
+      "unknown": "Event"
+    },
+    "field": {
+      "title": "Title",
+      "description": "Description",
+      "startDate": "Date",
+      "endDate": "Last day",
+      "status": "Status",
+      "audience": "Audience",
+      "theme": "Theme",
+      "activities": "Activities",
+      "daycareStatus": "Daycare",
+      "daycareRegistration": "Daycare sign-up",
+      "attendanceOptions": "Attendance options",
+      "attendanceResponses": "Attendance",
+      "dismissed": "Hidden items"
+    },
+    "daycare": {
+      "open": "Daycare open",
+      "closed": "Daycare closed",
+      "unknown": "Daycare to be confirmed"
+    },
+    "daycareStatus": {
+      "open": "Open",
+      "closed": "Closed",
+      "unknown": "To be confirmed"
+    },
+    "registration": {
+      "opensAt": "Sign-up opens",
+      "closesAt": "Sign-up closes",
+      "url": "Sign-up link",
+      "signUp": "Sign up for daycare",
+      "opensOn": "Daycare sign-up opens $1 at $2",
+      "closed": "Daycare sign-up is closed"
+    },
+    "closes": {
+      "hours": "Closes in $1 h",
+      "today": "Closes today at $1",
+      "tomorrow": "Closes tomorrow at $1",
+      "date": "Closes $1 at $2"
+    },
+    "attendance": {
+      "title": "Attendance",
+      "notGoing": "Not going",
+      "addOption": "Add an option",
+      "option": "Option $1",
+      "optionsHint": "Where children can go that day, for example \"Activity at school\" or \"Outing to the Biodôme\". Parents answer for each child."
+    },
+    "history": {
+      "title": "History",
+      "empty": "No changes.",
+      "created": "$1 created the event",
+      "changed": "$1 changed: $2",
+      "someone": "Someone",
+      "aChild": "A child",
+      "answerRemoved": "answer removed"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "type": "Type",
+      "titleHint": "Optional: the type's name otherwise",
+      "date": "Date",
+      "startDate": "First day",
+      "endDate": "Last day",
+      "multiDay": "Several days"
+    },
+    "error": {
+      "type": "Choose a type.",
+      "startDate": "Choose a date.",
+      "endDate": "The last day must come after the first.",
+      "registrationDates": "Enter when sign-up opens and closes.",
+      "registrationOrder": "Sign-up must close after it opens.",
+      "registrationUrl": "The sign-up link must start with https://",
+      "save": "Saving failed. Try again."
+    },
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today"
   }
 }

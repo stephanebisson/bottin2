@@ -49,6 +49,7 @@ router.beforeEach(async to => {
 
   // Check if route requires authentication
   const requiresAuth = routeConfig.protected.includes(to.path)
+    || routeConfig.protectedPrefixes.some(prefix => to.path.startsWith(prefix))
 
   if (requiresAuth) {
     return authMiddleware.requireAuth(to)

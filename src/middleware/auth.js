@@ -130,6 +130,12 @@ export const routeConfig = {
     '/profile', // User profile page
     '/profile/edit', // Signed-in parent edits their own information
     '/admin', // Admin page and all admin sub-pages
+    '/calendar', // School calendar
+  ],
+
+  // Pages under these paths need sign-in too (one page per event)
+  protectedPrefixes: [
+    '/calendar/',
   ],
 
   // Routes that should redirect authenticated users

@@ -161,6 +161,11 @@ export function getEventType (type) {
   return Object.hasOwn(EVENT_TYPES, type) ? EVENT_TYPES[type] : null
 }
 
+// The event's title, or its type's name ("Journée pédagogique") when it has none
+export function eventTitle (event, $i18n) {
+  return event.title || $i18n(`events.type.${getEventType(event.type) ? event.type : 'unknown'}`)
+}
+
 export const ADMIN_ONLY_TYPES = Object.keys(EVENT_TYPES).filter(type => EVENT_TYPES[type].adminOnly)
 
 // History label of a field path such as ['details', 'daycare', 'status']: the longest labelled prefix

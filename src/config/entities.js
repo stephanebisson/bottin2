@@ -10,6 +10,7 @@ export const ENTITY_STYLES = {
   family: { icon: 'mdi-book-account', color: 'secondary' },
   staff: { icon: 'mdi-account-tie', color: 'staff' },
   committee: { icon: 'mdi-account-group', color: 'accent' },
+  calendar: { icon: 'mdi-calendar-month', color: 'primary' },
   feve: { icon: 'mdi-leaf', color: 'feve' },
   interests: { icon: 'mdi-heart', color: 'secondary' },
   games: { icon: 'mdi-gamepad-variant', color: 'secondary' },
