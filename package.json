@@ -47,6 +47,8 @@
     "export:parents:emails:prod": "NODE_ENV=production node scripts/export-parent-emails.js",
     "check:data:dev": "NODE_ENV=development node scripts/check-data.js",
     "check:data:prod": "NODE_ENV=production node scripts/check-data.js",
+    "households:count:dev": "NODE_ENV=development node scripts/count-households.js",
+    "households:count:prod": "NODE_ENV=production node scripts/count-households.js",
     "parents:stale:dev": "NODE_ENV=development node scripts/find-stale-parents.js",
     "parents:stale:prod": "NODE_ENV=production node scripts/find-stale-parents.js",
     "parents:stale:dev:fix": "NODE_ENV=development node scripts/find-stale-parents.js --fix",
