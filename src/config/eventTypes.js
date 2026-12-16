@@ -1,0 +1,212 @@
+/**
+ * Event types. Every event shares dates, audience, status, attendance, dismissals and history;
+ * a type adds what is its own:
+ * - validateDetails(details) → { details, errors }: checks and normalizes its `details`
+ * - homeItems(event, ctx) → items for one parent's "À venir" card (see collectHomeItems)
+ * - fieldLabels: i18n keys naming its fields in the history
+ * Form, summary and detail components are mapped by type in src/components/events/eventTypeComponents.js.
+ *
+ * adminOnly types are also listed in firestore.rules (adminOnlyTypes()): eventTypes.test.js keeps the two in step.
+ */
+import { daysBetween, toDate } from '@/utils/eventDates'
+
+// How far ahead the home card looks by default
+export const HOME_DAYS_AHEAD = 14
+// A daycare sign-up becomes urgent this close to its deadline
+const DAY = 24 * 60 * 60 * 1000
+export const URGENT_BEFORE_CLOSE = 2 * DAY
+
+export const DAYCARE_STATUSES = ['open', 'closed', 'unknown']
+
+export const PRIORITIES = ['urgent', 'action', 'info']
+
+// History labels of the fields every event has
+export const BASE_FIELD_LABELS = {
+  'title': 'events.field.title',
+  'description': 'events.field.description',
+  'startDate': 'events.field.startDate',
+  'endDate': 'events.field.endDate',
+  'status': 'events.field.status',
+  'audience': 'events.field.audience',
+  'attendance.options': 'events.field.attendanceOptions',
+  'attendance.responses': 'events.field.attendanceResponses',
+  'dismissed': 'events.field.dismissed',
+}
+
+function trimmed (value) {
+  return value === null || value === undefined ? '' : String(value).trim()
+}
+
+// "Pas d'école" on the card, from two weeks before until the last day
+function noSchoolItem (event, { today }) {
+  if (event.endDate < today || daysBetween(today, event.startDate) > HOME_DAYS_AHEAD) {
+    return null
+  }
+  return { key: 'noSchool', priority: 'info', due: event.startDate, kind: 'noSchool' }
+}
+
+function validatePedagogicalDay (details = {}) {
+  const errors = []
+  const daycare = details.daycare ?? {}
+  const status = DAYCARE_STATUSES.includes(daycare.status) ? daycare.status : 'unknown'
+
+  // Only an open daycare takes sign-ups
+  let registration = null
+  const given = daycare.registration
+  if (status === 'open' && given && (given.opensAt || given.closesAt || given.url)) {
+    const opensAt = toDate(given.opensAt)
+    const closesAt = toDate(given.closesAt)
+    const url = trimmed(given.url)
+    if (!opensAt || !closesAt) {
+      errors.push('events.error.registrationDates')
+    } else if (closesAt <= opensAt) {
+      errors.push('events.error.registrationOrder')
+    }
+    if (!/^https:\/\/\S+$/.test(url)) {
+      errors.push('events.error.registrationUrl')
+    }
+    registration = { opensAt, closesAt, url }
+  }
+
+  return {
+    // Fields this version doesn't know are kept
+    details: {
+      ...details,
+      theme: trimmed(details.theme),
+      activities: trimmed(details.activities),
+      daycare: { ...daycare, status, registration },
+    },
+    errors,
+  }
+}
+
+/**
+ * The pedagogical day's action item: the daycare sign-up and, for each of the parent's
+ * children with no answer yet, where they are going. Gone once there is nothing left to do.
+ */
+function pedagogicalDayAction (event, { children, now, today }) {
+  if (event.endDate < today) {
+    return null
+  }
+  const daysToEvent = daysBetween(today, event.startDate)
+
+  const daycare = event.details.daycare ?? {}
+  const registration = daycare.status === 'open' ? daycare.registration : null
+  let signup = null
+  if (registration?.opensAt && registration?.closesAt) {
+    const opensAt = toDate(registration.opensAt)
+    const closesAt = toDate(registration.closesAt)
+    if (now < opensAt) {
+      signup = opensAt - now <= HOME_DAYS_AHEAD * DAY ? 'notYetOpen' : null
+    } else if (now < closesAt) {
+      signup = 'open'
+    }
+  }
+
+  const unansweredChildIds = event.hasAttendanceOptions
+    ? children.filter(child => !event.attendance.responses[child.id]).map(child => child.id)
+    : []
+  const askAttendance = unansweredChildIds.length > 0 && (signup === 'open' || daysToEvent <= HOME_DAYS_AHEAD)
+
+  let priority
+  let due
+  if (signup === 'open') {
+    const closesAt = toDate(registration.closesAt)
+    priority = closesAt - now <= URGENT_BEFORE_CLOSE ? 'urgent' : 'action'
+    due = closesAt
+  } else if (askAttendance) {
+    priority = 'action'
+    due = event.startDate
+  } else if (signup === 'notYetOpen') {
+    priority = 'info'
+    due = toDate(registration.opensAt)
+  } else {
+    return null
+  }
+
+  return {
+    key: 'daycareSignup',
+    priority,
+    due,
+    kind: 'pedagogicalDay',
+    props: { signup, unansweredChildIds: askAttendance ? unansweredChildIds : [] },
+  }
+}
+
+export const EVENT_TYPES = {
+  pedagogicalDay: {
+    adminOnly: true,
+    noSchool: true,
+    allDay: true,
+    attendance: true,
+    validateDetails: validatePedagogicalDay,
+    homeItems: (event, ctx) => [noSchoolItem(event, ctx), pedagogicalDayAction(event, ctx)],
+    fieldLabels: {
+      'details.theme': 'events.field.theme',
+      'details.activities': 'events.field.activities',
+      'details.daycare.status': 'events.field.daycareStatus',
+      'details.daycare.registration': 'events.field.daycareRegistration',
+    },
+  },
+  holiday: {
+    adminOnly: true,
+    noSchool: true,
+    allDay: true,
+    homeItems: (event, ctx) => [noSchoolItem(event, ctx)],
+    fieldLabels: {},
+  },
+}
+
+export function getEventType (type) {
+  return Object.hasOwn(EVENT_TYPES, type) ? EVENT_TYPES[type] : null
+}
+
+export const ADMIN_ONLY_TYPES = Object.keys(EVENT_TYPES).filter(type => EVENT_TYPES[type].adminOnly)
+
+// History label of a field path such as ['details', 'daycare', 'status']: the longest labelled prefix
+export function fieldLabel (type, path) {
+  const labels = { ...BASE_FIELD_LABELS, ...getEventType(type)?.fieldLabels }
+  for (let length = path.length; length > 0; length--) {
+    const key = path.slice(0, length).join('.')
+    if (labels[key]) {
+      return labels[key]
+    }
+  }
+  return null
+}
+
+// An event of a type this app version doesn't know: shown as a plain upcoming event
+function genericItem (event, { today }) {
+  if (event.endDate < today || daysBetween(today, event.startDate) > HOME_DAYS_AHEAD) {
+    return null
+  }
+  return { key: 'event', priority: 'info', due: event.startDate, kind: 'generic' }
+}
+
+function dueMillis (due) {
+  return due instanceof Date ? due.getTime() : Date.parse(`${due}T00:00:00`)
+}
+
+/**
+ * Every item of the "À venir" card for one parent, most urgent first, then by due date.
+ * @param {EventDTO[]} events
+ * @param {object} ctx - { parentId, children: [{ id, fullName }], now: Date, today: 'YYYY-MM-DD' }
+ * @returns {Array<{ key, priority, due, kind, props?, event }>}
+ */
+export function collectHomeItems (events, ctx) {
+  const items = []
+  for (const event of events) {
+    if (event.status === 'cancelled') {
+      continue
+    }
+    const type = getEventType(event.type)
+    const eventItems = type?.homeItems ? type.homeItems(event, ctx) : [genericItem(event, ctx)]
+    for (const item of eventItems) {
+      if (item && !event.isDismissed(ctx.parentId, item.key)) {
+        items.push({ ...item, event })
+      }
+    }
+  }
+  return items.toSorted((a, b) =>
+    PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || dueMillis(a.due) - dueMillis(b.due))
+}

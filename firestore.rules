@@ -44,6 +44,42 @@ service cloud.firestore {
       }
     }
 
+    // Calendar events: open by default, every change recorded in /history by a function.
+    // Admin-only types are the exception; parents can still answer their attendance on them.
+    // adminOnlyTypes() must list the adminOnly types of src/config/eventTypes.js (a test checks it).
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified;
+    }
+    function isAdmin() {
+      return verified() && request.auth.token.get('admin', false) == true;
+    }
+    function adminOnlyTypes() { return ['pedagogicalDay', 'holiday']; }
+    // On an admin-only event, non-admins may change only attendance answers and dismissals
+    function onlyParentAnswers() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['attendance', 'dismissed', 'updatedBy', 'updatedAt'])
+          && request.resource.data.get('attendance', {}).diff(resource.data.get('attendance', {})).affectedKeys()
+               .hasOnly(['responses']);
+    }
+
+    match /events/{eventId} {
+      allow read: if verified();
+      allow create: if verified() && request.resource.data.updatedBy.uid == request.auth.uid
+        && (!(request.resource.data.type in adminOnlyTypes()) || isAdmin());
+      allow update: if verified() && request.resource.data.updatedBy.uid == request.auth.uid
+        && (isAdmin()
+          || (!(resource.data.type in adminOnlyTypes()) && !(request.resource.data.type in adminOnlyTypes()))
+          || onlyParentAnswers());
+      // Everyone else cancels instead
+      allow delete: if isAdmin();
+
+      // Written only by the recordEventHistory function
+      match /history/{entryId} {
+        allow read: if verified();
+        allow write: if false;
+      }
+    }
+
     match /workflows/{document} {
       allow read, write: if request.auth != null && request.auth.token.email_verified && request.auth.token.admin == true;
 

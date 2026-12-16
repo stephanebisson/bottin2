@@ -3,9 +3,11 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { db } from '@/firebase'
 import { CommitteeRepository } from '@/repositories/CommitteeRepository.js'
+import { EventRepository } from '@/repositories/EventRepository.js'
 import { ParentRepository } from '@/repositories/ParentRepository.js'
 import { StaffRepository } from '@/repositories/StaffRepository.js'
 import { StudentRepository } from '@/repositories/StudentRepository.js'
+import { getCurrentSchoolYear } from '@/utils/schoolYear'
 
 // Loaded data is reused for 5 minutes unless a reload is forced
 const CACHE_DURATION = 5 * 60 * 1000
@@ -60,11 +62,14 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
   const parentDirectoryRepository = new ParentRepository('parentDirectory')
   const staffRepository = new StaffRepository()
   const committeeRepository = new CommitteeRepository()
+  const eventRepository = new EventRepository()
 
   const students = createCachedCollection('students', () => studentRepository.getAll())
   const parents = createCachedCollection('parents', () => parentDirectoryRepository.getAll())
   const staff = createCachedCollection('staff', () => staffRepository.getAll())
   const committees = createCachedCollection('committees', () => committeeRepository.getAll())
+  // The current school year's calendar
+  const events = createCachedCollection('events', () => eventRepository.getBySchoolYear(getCurrentSchoolYear()))
   const classes = createCachedCollection('classes', async () => {
     const snapshot = await getDocs(collection(db, 'classes'))
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
@@ -98,6 +103,7 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
       staff.load(forceRefresh),
       committees.load(forceRefresh),
       classes.load(forceRefresh),
+      events.load(forceRefresh),
       forceRefresh ? loadCurrentParent(currentParentEmail) : Promise.resolve(),
     ])
   }
@@ -130,6 +136,13 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
     loadCommitteesDTO: committees.load,
     refreshCommitteesDTO: () => committees.load(true),
     committeeRepository,
+
+    eventsDTO: events.items,
+    eventsLoadingDTO: events.loading,
+    eventsErrorDTO: events.error,
+    loadEventsDTO: events.load,
+    refreshEventsDTO: () => events.load(true),
+    eventRepository,
 
     classes: classes.items,
     classesLoading: classes.loading,

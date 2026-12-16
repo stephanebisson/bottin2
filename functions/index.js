@@ -12,6 +12,7 @@ const { deleteOrphanedParentAccount, getParentAccountStatuses } = require('./acc
 // Import all functions from separate modules
 const { restrictSignUpToParents, validateEmailV2 } = require('./auth')
 const { sendParentUpdateEmail } = require('./email')
+const { recordEventHistory } = require('./events')
 const { submitFeedback } = require('./feedback')
 const { syncParentDirectory } = require('./parentDirectory')
 const { validateUpdateTokenV2, processParentUpdateV2, processParentOptOutV2 } = require('./parentUpdate')
@@ -27,3 +28,4 @@ exports.validateUpdateTokenV2 = validateUpdateTokenV2
 exports.processParentUpdateV2 = processParentUpdateV2
 exports.processParentOptOutV2 = processParentOptOutV2
 exports.submitFeedback = submitFeedback
+exports.recordEventHistory = recordEventHistory
