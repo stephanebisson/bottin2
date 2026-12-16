@@ -70,6 +70,7 @@
             <v-list-item
               v-for="event in group.events"
               :key="event.id"
+              class="event-row"
               :class="{ 'cancelled': event.isCancelled }"
               :to="`/calendar/${event.id}`"
             >
@@ -80,10 +81,9 @@
                 </div>
               </template>
 
-              <v-list-item-title class="event-title">
-                {{ eventTitle(event, $i18n) }}
-                <span v-if="event.isMultiDay" class="text-medium-emphasis">· {{ formatEventDates(event, locale) }}</span>
-              </v-list-item-title>
+              <v-list-item-title class="event-title">{{ eventTitle(event, $i18n) }}</v-list-item-title>
+
+              <v-list-item-subtitle v-if="event.isMultiDay">{{ formatEventDates(event, locale) }}</v-list-item-subtitle>
 
               <v-list-item-subtitle v-if="typeComponent(event.type, 'summary')">
                 <component :is="typeComponent(event.type, 'summary')" :event="event" />
@@ -198,6 +198,13 @@
   width: 40px;
   text-align: center;
   line-height: 1.1;
+}
+
+/* Long titles and date ranges wrap instead of being cut off on phones */
+.event-row :deep(.v-list-item-title),
+.event-row :deep(.v-list-item-subtitle) {
+  white-space: normal;
+  -webkit-line-clamp: unset;
 }
 
 .cancelled .event-title {

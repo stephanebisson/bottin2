@@ -48,7 +48,7 @@
           <component :is="detail" v-if="detail" :event="event" />
         </v-card-text>
 
-        <v-card-actions v-if="actions.canEdit(event)">
+        <v-card-actions v-if="actions.canEdit(event)" class="flex-wrap">
           <v-btn prepend-icon="mdi-pencil" @click="formOpen = true">{{ $i18n('events.edit') }}</v-btn>
 
           <v-btn :loading="saving" @click="toggleCancelled">

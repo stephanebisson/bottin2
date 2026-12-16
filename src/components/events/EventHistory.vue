@@ -47,6 +47,10 @@
     if (entry.action === 'created') {
       return $i18n('events.history.created', who)
     }
+    const status = (entry.changes ?? []).find(change => change.path.length === 1 && change.path[0] === 'status')
+    if (status && entry.changes.length === 1) {
+      return $i18n(status.after === 'cancelled' ? 'events.history.cancelled' : 'events.history.restored', who)
+    }
     const parts = new Set()
     for (const change of entry.changes ?? []) {
       if (change.path[0] === 'dismissed') {

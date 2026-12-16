@@ -1,13 +1,13 @@
 <template>
   <!-- The daycare sign-up of a pedagogical day: when it opens, or a link and how long is left -->
   <div v-if="state" class="d-flex flex-wrap align-center ga-2">
-    <template v-if="state === 'notYetOpen'">
+    <div v-if="state === 'notYetOpen'" class="d-flex align-start ga-2">
       <v-icon size="small">mdi-calendar-clock</v-icon>
 
       <span class="text-body-medium">
         {{ $i18n('events.registration.opensOn', formatEventDate(schoolDate(opensAt), locale), formatTime(opensAt, locale)) }}
       </span>
-    </template>
+    </div>
 
     <template v-else-if="state === 'open'">
       <v-btn

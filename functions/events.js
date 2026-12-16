@@ -56,7 +56,7 @@ function eventChanges (before = {}, after = {}, prefix = []) {
 /**
  * Record who changed what on each event, in /events/{id}/history. The signed-in user comes
  * from the server, so it can't be faked; the name is the one the writer sent with the change.
- * A deleted event (admins only) keeps no history.
+ * Deleting an event (admins only) deletes its history with it.
  */
 exports.recordEventHistory = onDocumentWrittenWithAuthContext({
   region: FUNCTIONS_REGION,
@@ -64,7 +64,9 @@ exports.recordEventHistory = onDocumentWrittenWithAuthContext({
 }, async event => {
   const before = event.data.before.exists ? event.data.before.data() : null
   const after = event.data.after.exists ? event.data.after.data() : null
+  const historyRef = getFirestore().collection('events').doc(event.params.eventId).collection('history')
   if (!after) {
+    await getFirestore().recursiveDelete(historyRef)
     return
   }
 
@@ -77,7 +79,7 @@ exports.recordEventHistory = onDocumentWrittenWithAuthContext({
   const writer = after.updatedBy ?? {}
   // The emulator gives a made-up user, so there the writer's word is taken
   const trusted = !!writer.uid && (writer.uid === uid || process.env.FUNCTIONS_EMULATOR === 'true')
-  await getFirestore().collection('events').doc(event.params.eventId).collection('history').add({
+  await historyRef.add({
     at: FieldValue.serverTimestamp(),
     action: before ? 'updated' : 'created',
     by: {

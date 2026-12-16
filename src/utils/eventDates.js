@@ -44,23 +44,26 @@ export function toDate (value) {
 
 const HOUR = 60 * 60 * 1000
 
-// "vendredi 14 février", or "14 février" with weekday: false
-export function formatEventDate (date, locale = 'fr', { weekday = true, year = false } = {}) {
-  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
+// "vendredi 14 février", or "14 février" with weekday: false; French writes the first "1er"
+export function formatEventDate (date, locale = 'fr', { weekday = true, month = true } = {}) {
+  const parts = new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
     weekday: weekday ? 'long' : undefined,
     day: 'numeric',
-    month: 'long',
-    year: year ? 'numeric' : undefined,
+    month: month ? 'long' : undefined,
     timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`))
+  }).formatToParts(new Date(`${date}T00:00:00Z`))
+  return parts
+    .map(part => (part.type === 'day' && part.value === '1' && locale === 'fr' ? '1er' : part.value))
+    .join('')
 }
 
-// One day, or "du 2 au 13 mars"
+// One day, "du 18 au 19 décembre", or "du 21 décembre au 1er janvier"
 export function formatEventDates (event, locale = 'fr') {
   if (!event.isMultiDay) {
     return formatEventDate(event.startDate, locale)
   }
-  const from = formatEventDate(event.startDate, locale, { weekday: false })
+  const sameMonth = event.startDate.slice(0, 7) === event.endDate.slice(0, 7)
+  const from = formatEventDate(event.startDate, locale, { weekday: false, month: !sameMonth })
   const to = formatEventDate(event.endDate, locale, { weekday: false })
   return locale === 'fr' ? `du ${from} au ${to}` : `${from} to ${to}`
 }

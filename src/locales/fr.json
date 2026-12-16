@@ -1134,7 +1134,9 @@
       "changed": "$1 a modifié : $2",
       "someone": "Quelqu'un",
       "aChild": "Un enfant",
-      "answerRemoved": "réponse retirée"
+      "answerRemoved": "réponse retirée",
+      "cancelled": "$1 a annulé l'événement",
+      "restored": "$1 a rétabli l'événement"
     },
     "form": {
       "newTitle": "Nouvel événement",

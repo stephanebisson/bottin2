@@ -1127,7 +1127,9 @@
       "changed": "$1 changed: $2",
       "someone": "Someone",
       "aChild": "A child",
-      "answerRemoved": "answer removed"
+      "answerRemoved": "answer removed",
+      "cancelled": "$1 cancelled the event",
+      "restored": "$1 restored the event"
     },
     "form": {
       "newTitle": "New event",
