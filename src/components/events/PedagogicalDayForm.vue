@@ -16,23 +16,26 @@
     </v-btn-toggle>
 
     <template v-if="details.daycare.status === 'open'">
-      <div class="d-flex flex-wrap ga-2">
+      <!-- Date and time apart, so the time is plain to see; it starts at a default the admin can change -->
+      <div v-for="bound in BOUNDS" :key="bound.field" class="d-flex flex-wrap ga-2">
         <v-text-field
-          v-model="details.daycare.registration.opensAt"
-          class="date-time"
+          class="date"
           density="compact"
-          :label="$i18n('events.registration.opensAt')"
-          type="datetime-local"
+          :label="$i18n(`events.registration.${bound.field}`)"
+          :model-value="datePart(bound.field)"
+          type="date"
           variant="outlined"
+          @update:model-value="setDate(bound, $event)"
         />
 
         <v-text-field
-          v-model="details.daycare.registration.closesAt"
-          class="date-time"
+          class="time"
           density="compact"
-          :label="$i18n('events.registration.closesAt')"
-          type="datetime-local"
+          :label="$i18n('events.registration.time')"
+          :model-value="timePart(bound.field)"
+          type="time"
           variant="outlined"
+          @update:model-value="setTime(bound, $event)"
         />
       </div>
 
@@ -107,6 +110,27 @@
   const details = defineModel('details', { type: Object, required: true })
   const options = defineModel('options', { type: Array, required: true })
 
+  // Sign-up opens at the start of its day and closes at the end of its day unless the admin says otherwise
+  const BOUNDS = [
+    { field: 'opensAt', defaultTime: '00:00' },
+    { field: 'closesAt', defaultTime: '23:59' },
+  ]
+
+  // The draft holds each bound as datetime-local text: "2027-02-05T23:59"
+  const datePart = field => details.value.daycare.registration[field]?.slice(0, 10) ?? ''
+  const timePart = field => details.value.daycare.registration[field]?.slice(11, 16) ?? ''
+
+  function setDate ({ field, defaultTime }, date) {
+    details.value.daycare.registration[field] = date ? `${date}T${timePart(field) || defaultTime}` : ''
+  }
+
+  function setTime ({ field, defaultTime }, time) {
+    const date = datePart(field)
+    if (date) {
+      details.value.daycare.registration[field] = `${date}T${time || defaultTime}`
+    }
+  }
+
   // A new id every time, never a removed option's, so an answer can't end up on a different option
   // The option just added takes the focus
   const addedId = ref(null)
@@ -117,7 +141,11 @@
 </script>
 
 <style scoped>
-.date-time {
-  min-width: 220px;
+.date {
+  min-width: 170px;
+}
+
+.time {
+  max-width: 130px;
 }
 </style>

@@ -1112,7 +1112,8 @@
       "url": "Lien d'inscription",
       "signUp": "S'inscrire au service de garde",
       "opensOn": "Inscription au service de garde à partir du $1 à $2",
-      "closed": "Inscriptions au service de garde terminées"
+      "closed": "Inscriptions au service de garde terminées",
+      "time": "Heure"
     },
     "closes": {
       "hours": "Ferme dans $1 h",
