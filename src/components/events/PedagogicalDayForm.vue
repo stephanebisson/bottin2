@@ -48,25 +48,26 @@
         type="url"
         variant="outlined"
       />
+
+      <!-- Theme and activities are the daycare's, so only an open daycare has them -->
+      <v-text-field
+        v-model="details.theme"
+        class="mb-2"
+        density="compact"
+        :label="$i18n('events.field.theme')"
+        variant="outlined"
+      />
+
+      <v-textarea
+        v-model="details.activities"
+        auto-grow
+        class="mb-2"
+        density="compact"
+        :label="$i18n('events.field.activities')"
+        rows="3"
+        variant="outlined"
+      />
     </template>
-
-    <v-text-field
-      v-model="details.theme"
-      class="mb-2"
-      density="compact"
-      :label="$i18n('events.field.theme')"
-      variant="outlined"
-    />
-
-    <v-textarea
-      v-model="details.activities"
-      auto-grow
-      class="mb-2"
-      density="compact"
-      :label="$i18n('events.field.activities')"
-      rows="3"
-      variant="outlined"
-    />
 
     <div class="text-title-small">{{ $i18n('events.field.attendanceOptions') }}</div>
     <div class="text-body-small text-medium-emphasis mb-2">{{ $i18n('events.attendance.optionsHint') }}</div>

@@ -7,12 +7,12 @@
 
     <DaycareSignupLine class="mb-4" :event="event" />
 
-    <div v-if="event.details.theme" class="mb-3">
+    <div v-if="daycare.status === 'open' && event.details.theme" class="mb-3">
       <div class="text-title-small text-medium-emphasis">{{ $i18n('events.field.theme') }}</div>
       <div class="text-body-large">{{ event.details.theme }}</div>
     </div>
 
-    <div v-if="event.details.activities" class="mb-3">
+    <div v-if="daycare.status === 'open' && event.details.activities" class="mb-3">
       <div class="text-title-small text-medium-emphasis">{{ $i18n('events.field.activities') }}</div>
       <div class="text-body-medium activities">{{ event.details.activities }}</div>
     </div>

@@ -1,6 +1,6 @@
 <template>
   <span>
-    {{ [$i18n(`events.daycare.${daycare.status ?? 'unknown'}`), event.details.theme].filter(Boolean).join(' · ') }}
+    {{ [$i18n(`events.daycare.${daycare.status ?? 'unknown'}`), daycare.status === 'open' && event.details.theme].filter(Boolean).join(' · ') }}
   </span>
 </template>
 
