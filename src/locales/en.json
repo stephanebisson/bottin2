@@ -1091,13 +1091,11 @@
     },
     "daycare": {
       "open": "Daycare open",
-      "closed": "Daycare closed",
-      "unknown": "Daycare to be confirmed"
+      "closed": "Daycare closed"
     },
     "daycareStatus": {
       "open": "Open",
-      "closed": "Closed",
-      "unknown": "To be confirmed"
+      "closed": "Closed"
     },
     "registration": {
       "opensAt": "Sign-up opens",

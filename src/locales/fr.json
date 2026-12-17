@@ -1098,13 +1098,11 @@
     },
     "daycare": {
       "open": "Service de garde ouvert",
-      "closed": "Service de garde fermé",
-      "unknown": "Service de garde à confirmer"
+      "closed": "Service de garde fermé"
     },
     "daycareStatus": {
       "open": "Ouvert",
-      "closed": "Fermé",
-      "unknown": "À confirmer"
+      "closed": "Fermé"
     },
     "registration": {
       "opensAt": "Début des inscriptions",

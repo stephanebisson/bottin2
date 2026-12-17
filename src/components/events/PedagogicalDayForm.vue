@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- Nothing chosen until the school says; clicking the chosen one again clears it -->
     <div class="text-title-small mb-1">{{ $i18n('events.field.daycareStatus') }}</div>
 
     <v-btn-toggle
@@ -7,7 +8,6 @@
       class="mb-4"
       color="primary"
       density="compact"
-      mandatory
       variant="outlined"
     >
       <v-btn v-for="status in DAYCARE_STATUSES" :key="status" :value="status">
@@ -67,39 +67,39 @@
         rows="3"
         variant="outlined"
       />
-    </template>
 
-    <div class="text-title-small">{{ $i18n('events.field.attendanceOptions') }}</div>
-    <div class="text-body-small text-medium-emphasis mb-2">{{ $i18n('events.attendance.optionsHint') }}</div>
+      <div class="text-title-small">{{ $i18n('events.field.attendanceOptions') }}</div>
+      <div class="text-body-small text-medium-emphasis mb-2">{{ $i18n('events.attendance.optionsHint') }}</div>
 
-    <div v-for="(option, index) in options" :key="option.id" class="d-flex align-center ga-1 mb-2">
-      <v-text-field
-        v-model="option.label"
-        :autofocus="option.id === addedId"
-        density="compact"
-        hide-details
-        :label="$i18n('events.attendance.option', index + 1)"
-        variant="outlined"
-      />
+      <div v-for="(option, index) in options" :key="option.id" class="d-flex align-center ga-1 mb-2">
+        <v-text-field
+          v-model="option.label"
+          :autofocus="option.id === addedId"
+          density="compact"
+          hide-details
+          :label="$i18n('events.attendance.option', index + 1)"
+          variant="outlined"
+        />
+
+        <v-btn
+          :aria-label="$i18n('common.delete')"
+          icon="mdi-delete-outline"
+          size="small"
+          variant="text"
+          @click="options.splice(index, 1)"
+        />
+      </div>
 
       <v-btn
-        :aria-label="$i18n('common.delete')"
-        icon="mdi-delete-outline"
+        class="mt-2"
+        prepend-icon="mdi-plus"
         size="small"
         variant="text"
-        @click="options.splice(index, 1)"
-      />
-    </div>
-
-    <v-btn
-      class="mt-2"
-      prepend-icon="mdi-plus"
-      size="small"
-      variant="text"
-      @click="addOption"
-    >
-      {{ $i18n('events.attendance.addOption') }}
-    </v-btn>
+        @click="addOption"
+      >
+        {{ $i18n('events.attendance.addOption') }}
+      </v-btn>
+    </template>
   </div>
 </template>
 

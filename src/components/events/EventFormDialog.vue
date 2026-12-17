@@ -137,7 +137,7 @@
     const registration = daycare.registration ?? {}
     draft.daycare = {
       ...daycare,
-      status: daycare.status ?? 'unknown',
+      status: daycare.status ?? null,
       registration: {
         ...registration,
         opensAt: toDateTimeInput(toDate(registration.opensAt)),

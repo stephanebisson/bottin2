@@ -16,7 +16,10 @@ export const HOME_DAYS_AHEAD = 14
 const DAY = 24 * 60 * 60 * 1000
 export const URGENT_BEFORE_CLOSE = 2 * DAY
 
-export const DAYCARE_STATUSES = ['open', 'closed', 'unknown']
+// No status until the school announces one: the app only relays it
+export const DAYCARE_STATUSES = ['open', 'closed']
+
+export const isDaycareOpen = event => event.details?.daycare?.status === 'open'
 
 export const PRIORITIES = ['urgent', 'action', 'info']
 
@@ -48,7 +51,7 @@ function noSchoolItem (event, { today }) {
 function validatePedagogicalDay (details = {}) {
   const errors = []
   const daycare = details.daycare ?? {}
-  const status = DAYCARE_STATUSES.includes(daycare.status) ? daycare.status : 'unknown'
+  const status = DAYCARE_STATUSES.includes(daycare.status) ? daycare.status : null
 
   // Only an open daycare takes sign-ups
   let registration = null
@@ -103,7 +106,8 @@ function pedagogicalDayAction (event, { children, now, today }) {
     }
   }
 
-  const unansweredChildIds = event.hasAttendanceOptions
+  // The choices are where the daycare takes the children, so they are asked only when it is open
+  const unansweredChildIds = isDaycareOpen(event) && event.hasAttendanceOptions
     ? children.filter(child => !event.attendance.responses[child.id]).map(child => child.id)
     : []
   const askAttendance = unansweredChildIds.length > 0 && (signup === 'open' || daysToEvent <= HOME_DAYS_AHEAD)

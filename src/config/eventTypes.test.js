@@ -74,6 +74,19 @@ describe('home items of a pedagogical day', () => {
     expect(keysAt([event], '2027-02-10T10:00:00')).toEqual(['noSchool:info'])
   })
 
+  test('children are not asked where they go when the daycare is closed or not announced', () => {
+    for (const status of ['closed', undefined]) {
+      const event = pedagogicalDay({ details: { daycare: { status } } })
+      expect(keysAt([event], '2027-02-10T10:00:00')).toEqual(['noSchool:info'])
+    }
+  })
+
+  test('a daycare status other than open or closed reads as not announced', () => {
+    for (const status of ['unknown', undefined]) {
+      expect(pedagogicalDay({ details: { daycare: { status } } }).details.daycare.status).toBeNull()
+    }
+  })
+
   test('✕ hides one item and keeps the other', () => {
     const event = pedagogicalDay({ dismissed: { parent_1: { daycareSignup: new Date() } } })
     expect(keysAt([event], '2027-02-10T10:00:00')).toEqual(['noSchool:info'])
