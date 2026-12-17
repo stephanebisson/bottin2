@@ -4,6 +4,11 @@
       {{ event ? $i18n('events.form.editTitle') : $i18n('events.form.newTitle') }}
     </v-card-title>
 
+    <!-- Which event is being edited, as saved, so a wrong one is plain to see -->
+    <v-card-subtitle v-if="event" class="text-wrap">
+      {{ eventTitle(event, $i18n) }} · {{ formatEventDates(event, locale) }}
+    </v-card-subtitle>
+
     <v-card-text>
       <!-- The type is chosen once; it decides the rest of the form -->
       <v-select
@@ -89,12 +94,13 @@
 
 <script setup>
   import { computed, reactive, ref, watch } from 'vue'
+  import { useI18n } from 'vue-banana-i18n'
   import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
-  import { EVENT_TYPES } from '@/config/eventTypes'
+  import { EVENT_TYPES, eventTitle } from '@/config/eventTypes'
   import { EventDTO } from '@/dto/EventDTO'
   import { useAuthStore } from '@/stores/auth'
-  import { schoolDate, toDate, toDateTimeInput } from '@/utils/eventDates'
+  import { formatEventDates, toDate, toDateTimeInput } from '@/utils/eventDates'
   import { typeComponent } from './eventTypeComponents'
 
   const props = defineProps({
@@ -104,6 +110,8 @@
   const emit = defineEmits(['saved', 'close'])
 
   const $i18n = useTranslate()
+  const bananaI18n = useI18n()
+  const locale = computed(() => bananaI18n.locale)
   const authStore = useAuthStore()
   const actions = useEventActions()
 
@@ -143,7 +151,8 @@
   const draft = reactive({
     type: props.event?.type ?? typeOptions.value[0]?.value,
     title: props.event?.title ?? '',
-    startDate: props.event?.startDate ?? schoolDate(),
+    // A new event has no date until one is picked, so it never lands on today by mistake
+    startDate: props.event?.startDate ?? '',
     endDate: props.event?.endDate ?? '',
     multiDay: props.event?.isMultiDay ?? false,
     details: draftDetails(props.event?.details ?? {}),
