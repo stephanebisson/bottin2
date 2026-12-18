@@ -1166,7 +1166,6 @@
     "today": "Today",
     "audience": {
       "all": "Whole school",
-      "level": "Grades",
       "class": "Classes"
     },
     "needs": {

@@ -51,12 +51,12 @@
       variant="outlined"
       @update:model-value="draft.audience.ids = []"
     >
-      <v-btn v-for="type in AUDIENCE_TYPES" :key="type" :value="type">{{ $i18n(`events.audience.${type}`) }}</v-btn>
+      <v-btn v-for="type in AUDIENCES" :key="type" :value="type">{{ $i18n(`events.audience.${type}`) }}</v-btn>
     </v-btn-toggle>
 
-    <!-- Grades or classes, as chips to tick -->
+    <!-- Classes, as chips to tick -->
     <v-chip-group
-      v-if="draft.audience.type !== 'all'"
+      v-if="draft.audience.type === 'class'"
       v-model="draft.audience.ids"
       class="mb-2"
       column
@@ -64,7 +64,7 @@
       multiple
     >
       <v-chip
-        v-for="option in draft.audience.type === 'level' ? levelOptions : classOptions"
+        v-for="option in classOptions"
         :key="option.value"
         :title="option.subtitle"
         :value="option.value"
@@ -155,13 +155,14 @@
 <script setup>
   import { computed, ref } from 'vue'
   import { useEventAudience } from '@/composables/useEventAudience'
-  import { AUDIENCE_TYPES } from '@/dto/EventDTO'
 
   // The dialog's draft, edited in place; needs as [{ id, label, quantity, startTime, endTime, signedUp }]
   const draft = defineModel('draft', { type: Object, required: true })
   const details = computed(() => draft.value.details)
 
-  const { levelOptions, classOptions } = useEventAudience()
+  // The whole school or some classes; grade levels stay readable on events but aren't offered
+  const AUDIENCES = ['all', 'class']
+  const { classOptions } = useEventAudience()
 
   // A new id every time, so a removed need's sign-ups never land on another one; the new need takes the focus
   const addedId = ref(null)

@@ -13,9 +13,6 @@ export function useEventAudience () {
   const bananaI18n = useI18n()
   const firebaseStore = useFirebaseDataStore()
 
-  const levelOptions = computed(() => [1, 2, 3, 4, 5, 6]
-    .map(level => ({ value: level, title: formatGradeLevel(level, bananaI18n.locale) })))
-
   const classOptions = computed(() => (firebaseStore.classes ?? [])
     .map(classItem => {
       const teacher = firebaseStore.staffDTO.find(member => member.id === classItem.teacher)
@@ -40,5 +37,5 @@ export function useEventAudience () {
     return $i18n('events.audience.all')
   }
 
-  return { levelOptions, classOptions, audienceLabel }
+  return { classOptions, audienceLabel }
 }
