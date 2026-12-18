@@ -6,7 +6,7 @@ import { formatGradeLevel, formatGradeLevelCompact } from '@/utils/gradeFormatte
 
 /**
  * Who an event is for, in words, and the choices for picking it.
- * Classes go by their name and teacher, never by letter; the page loads classes and staff.
+ * Classes go by their grades and teacher, never by letter; the page loads classes, staff and students.
  */
 export function useEventAudience () {
   const $i18n = useTranslate()
@@ -28,7 +28,7 @@ export function useEventAudience () {
     return levels.length > 0 ? `${levels.length > 1 ? 'Grades' : 'Grade'} ${levels.join(' – ')}` : ''
   }
 
-  // Each class: { value, title (its name), label (its grades and teacher), code }
+  // Each class by its grades and teacher, never its letter or name: { value, label, code }
   const classOptions = computed(() => (firebaseStore.classes ?? [])
     .map(classItem => {
       const value = classItem.classLetter ?? classItem.id
@@ -36,24 +36,23 @@ export function useEventAudience () {
       const teacher = firebaseStore.staffDTO.find(member => member.id === classItem.teacher)
       return {
         value,
-        title: classItem.className || teacher?.fullName || '',
         // "1re – 2e · Nathalie Simard"
         label: [classLevels(levels), teacher?.fullName].filter(Boolean).join(' · '),
         code: classItem.classCode ?? '',
       }
     })
-    .filter(option => option.title)
+    .filter(option => option.label)
     // In class code order (171-271, 172-272…), which follows the grades
-    .toSorted((a, b) => a.code.localeCompare(b.code) || a.title.localeCompare(b.title)))
+    .toSorted((a, b) => a.code.localeCompare(b.code) || a.label.localeCompare(b.label)))
 
-  // "Toute l'école", "3e année, 4e année" or "Les bélugas qui chantent"
+  // "Toute l'école", or the classes in class code order: "1re – 2e · Nathalie Simard"
   function audienceLabel (event) {
     const { type, ids } = event.audience
     if (type === 'level') {
       return ids.toSorted((a, b) => a - b).map(level => formatGradeLevel(level, bananaI18n.locale)).join(', ')
     }
     if (type === 'class') {
-      return ids.map(id => classOptions.value.find(option => option.value === id)?.title ?? '').filter(Boolean).join(', ')
+      return classOptions.value.filter(option => ids.includes(option.value)).map(option => option.label).join(', ')
     }
     return $i18n('events.audience.all')
   }
