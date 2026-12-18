@@ -202,14 +202,10 @@
   line-height: 1.1;
 }
 
-/* Every day is a square of the same size, whatever its events; a day with more events than fit cuts them off */
+/* Every day has the same height, whatever its events: room for the date and three events, the rest cut off */
 .month :deep(.v-calendar-weekly__week) {
   flex: none;
-}
-
-.month :deep(.v-calendar-weekly__day) {
-  aspect-ratio: 1;
-  flex: 1 1 0;
+  height: 100px;
 }
 
 /* Long titles and date ranges wrap instead of being cut off on phones */
