@@ -54,7 +54,7 @@
       <v-btn v-for="type in AUDIENCES" :key="type" :value="type">{{ $i18n(`events.audience.${type}`) }}</v-btn>
     </v-btn-toggle>
 
-    <!-- Classes to tick, each with its grades and teacher so a name alone isn't enough to go by -->
+    <!-- Classes to tick, by their grades and teacher: "1re – 2e · Nathalie Simard" -->
     <div v-if="draft.audience.type === 'class'" class="mb-2">
       <v-checkbox
         v-for="option in classOptions"
@@ -64,12 +64,7 @@
         hide-details
         :value="option.value"
       >
-        <template #label>
-          <div>
-            <div class="text-body-medium">{{ option.title }}</div>
-            <div class="text-body-small text-medium-emphasis">{{ [option.levels, option.teacher].filter(Boolean).join(' · ') }}</div>
-          </div>
-        </template>
+        <template #label>{{ option.label }}</template>
       </v-checkbox>
     </div>
 
