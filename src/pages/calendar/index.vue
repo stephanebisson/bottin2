@@ -50,9 +50,11 @@
         <v-calendar
           ref="calendar"
           v-model="calendarDay"
+          class="month"
           event-name="title"
           :events="calendarEvents"
           :locale="locale"
+          :show-month-on-first="false"
           type="month"
           :weekdays="[1, 2, 3, 4, 5, 6, 0]"
           @click:event="(_, { event }) => openEvent(event.eventId)"
@@ -198,6 +200,16 @@
   width: 40px;
   text-align: center;
   line-height: 1.1;
+}
+
+/* Every day is a square of the same size, whatever its events; a day with more events than fit cuts them off */
+.month :deep(.v-calendar-weekly__week) {
+  flex: none;
+}
+
+.month :deep(.v-calendar-weekly__day) {
+  aspect-ratio: 1;
+  flex: 1 1 0;
 }
 
 /* Long titles and date ranges wrap instead of being cut off on phones */
