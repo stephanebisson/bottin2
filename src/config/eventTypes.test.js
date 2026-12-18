@@ -130,8 +130,8 @@ describe('home items of a class activity', () => {
     })
   }
 
-  function itemsFor (event, { parentId = 'parent_1', uid = 'uid_1', kids = family, now = '2027-03-01T10:00:00' } = {}) {
-    return collectHomeItems([event], { parentId, uid, children: kids, now: new Date(now), today: now.slice(0, 10) })
+  function itemsFor (event, { parentId = 'parent_1', uid = 'uid_1', kids = family, now = '2027-03-01T10:00:00', committees = new Set() } = {}) {
+    return collectHomeItems([event], { parentId, uid, children: kids, committees, now: new Date(now), today: now.slice(0, 10) })
       .map(item => `${item.key}:${item.priority}`)
   }
 
@@ -155,10 +155,12 @@ describe('home items of a class activity', () => {
     expect(itemsFor(full)).toEqual([])
   })
 
-  test('the library asks no one: the committee fills its schedule; its volunteers still see their slot', () => {
+  test('the library asks no family: its committee members are asked in the coming days; its volunteers see their slot', () => {
     const library = classActivity({ type: 'library' })
     expect(itemsFor(library)).toEqual([])
     expect(itemsFor(library, { uid: 'uid_creator' })).toEqual([])
+    expect(itemsFor(library, { committees: new Set(['bibliothèque']) })).toEqual(['helpWanted:action'])
+    expect(itemsFor(library, { committees: new Set(['bibliothèque']), now: '2026-12-01T10:00:00' })).toEqual([])
     const taken = classActivity({ type: 'library', needs: { n1: { quantity: 1, commitments: { parent_1: signedUp('parent_1') } } } })
     expect(itemsFor(taken)).toEqual(['volunteering:info'])
   })

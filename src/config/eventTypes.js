@@ -161,10 +161,11 @@ export const EVENT_TYPES = {
     homeItems: (event, ctx) => [noSchoolItem(event, ctx)],
     fieldLabels: {},
   },
-  // Each class's weekly slot, created as a series by the library committee, which fills it itself
-  library: activityType({ color: 'teal', helpWanted: false, weekly: true }),
+  // Each class's weekly slot, created as a series by the library committee, which fills it itself;
+  // families see their own children's classes
+  library: activityType({ color: 'teal', helpWanted: false, committee: 'Bibliothèque', audienceOnly: true }),
   // Several each Wednesday afternoon, for the whole school, created by the ateliers committee
-  workshop: activityType({ color: 'deep-purple' }),
+  workshop: activityType({ color: 'deep-purple', committee: 'Ateliers' }),
   // A class's morning with parents, on the dates the teacher announces
   parentMorning: activityType({ color: 'pink' }),
   // The catch-all, last in the list: any parent creates one; its audience decides whose home card it reaches
@@ -175,18 +176,21 @@ export const EVENT_TYPES = {
  * A type built on activities: a time, a place, an audience and parent needs.
  * - helpWanted: families in the audience are asked while a need has room
  * - creatorItem: its creator follows how the needs stand
- * - weekly: created as a weekly series
+ * - committee: the committee (by name) that creates them and, with the admins, sees them all;
+ *   its members are asked in the coming days when no one else is (helpWanted false)
+ * - audienceOnly: others see only those for their children's classes, and their own sign-ups
  */
-function activityType ({ color, helpWanted = true, creatorItem = false, weekly = false }) {
+function activityType ({ color, helpWanted = true, creatorItem = false, committee = null, audienceOnly = false }) {
   return {
     color,
     needs: true,
     audience: true,
-    weekly,
+    committee,
+    audienceOnly,
     // Its volunteers still see it once cancelled
     homeItemsWhenCancelled: true,
     validateDetails: validateClassActivity,
-    homeItems: (event, ctx) => activityItems(event, ctx, { helpWanted, creatorItem }),
+    homeItems: (event, ctx) => activityItems(event, ctx, { helpWanted, creatorItem, committee }),
     fieldLabels: {
       'details.startTime': 'events.field.time',
       'details.endTime': 'events.field.time',
@@ -225,7 +229,7 @@ export function isForChildren (event, children) {
  * - for families in its audience, help wanted while a need has room (helpWanted)
  * An activity with nothing to do stays on the calendar only.
  */
-function activityItems (event, { parentId, uid, children, today }, { helpWanted, creatorItem }) {
+function activityItems (event, { parentId, uid, children, today, committees }, { helpWanted, creatorItem, committee }) {
   if (event.endDate < today) {
     return []
   }
@@ -239,7 +243,15 @@ function activityItems (event, { parentId, uid, children, today }, { helpWanted,
   if (creatorItem && uid && event.createdBy?.uid === uid && event.hasNeeds) {
     return [item('myRequest', 'info', 'creator')]
   }
-  if (helpWanted && isForChildren(event, children) && event.needsList.some(need => need.filled < need.quantity)) {
+  if (!event.needsList.some(need => need.filled < need.quantity)) {
+    return []
+  }
+  if (helpWanted && isForChildren(event, children)) {
+    return [item('helpWanted', 'action', 'helpWanted')]
+  }
+  // Its committee fills the slots no family is asked for, those coming soon first
+  const isMember = !!committee && !!committees?.has(committee.toLowerCase())
+  if (!helpWanted && isMember && daysBetween(today, event.startDate) <= HOME_DAYS_AHEAD) {
     return [item('helpWanted', 'action', 'helpWanted')]
   }
   return []

@@ -1208,16 +1208,7 @@
       "skipped": "{{PLURAL:$1|Un jour sans école est sauté|$1 jours sans école sont sautés}}."
     },
     "library": {
-      "needLabel": "Prêt de livres, lecture si possible",
-      "scheduleTitle": "Horaire de la bibliothèque",
-      "openCount": "{{PLURAL:$1|Un créneau à venir attend|$1 créneaux à venir attendent}} un parent.",
-      "allTaken": "Tous les créneaux à venir ont un parent.",
-      "empty": "Aucun créneau de bibliothèque. Le comité les crée avec Ajouter, type Bibliothèque.",
-      "showPast": "Semaines passées",
-      "week": "Semaine du",
-      "nobody": "Personne",
-      "take": "Je le prends",
-      "scheduleLink": "Horaire de la bibliothèque"
+      "needLabel": "Prêt de livres, lecture si possible"
     },
     "workshop": {
       "list": "Ateliers",
@@ -1228,6 +1219,10 @@
       "dates": "Dates annoncées",
       "addDate": "Ajouter une date",
       "descriptionHint": "L'activité prévue, ou de l'aide en classe"
+    },
+    "filter": {
+      "all": "Tout",
+      "open": "À combler"
     }
   }
 }

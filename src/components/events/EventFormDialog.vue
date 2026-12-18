@@ -117,7 +117,6 @@
   import { useTranslate } from '@/composables/useTranslate'
   import { EVENT_TYPES, eventTitle } from '@/config/eventTypes'
   import { EventDTO } from '@/dto/EventDTO'
-  import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, toDate, toDateTimeInput } from '@/utils/eventDates'
   import { typeComponent } from './eventTypeComponents'
@@ -131,12 +130,11 @@
   const $i18n = useTranslate()
   const bananaI18n = useI18n()
   const locale = computed(() => bananaI18n.locale)
-  const authStore = useAuthStore()
   const firebaseStore = useFirebaseDataStore()
   const actions = useEventActions()
 
   const typeOptions = computed(() => Object.keys(EVENT_TYPES)
-    .filter(type => !EVENT_TYPES[type].adminOnly || authStore.isAdmin)
+    .filter(type => actions.canCreateType(type) || type === props.event?.type)
     .map(type => ({ value: type, title: $i18n(`events.type.${type}`) })))
 
   // A copy to edit: maps and arrays copied, anything else (dates, Timestamps) kept as is

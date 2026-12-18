@@ -72,6 +72,7 @@
       parentId: actions.dismissKey.value,
       uid: authStore.user?.uid ?? null,
       children: actions.myChildren.value,
+      committees: actions.myCommittees.value,
       now,
       today: schoolDate(now),
     })

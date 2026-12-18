@@ -5,16 +5,6 @@
       <v-spacer />
 
       <v-btn
-        v-if="hasLibrary"
-        class="mr-2"
-        prepend-icon="mdi-bookshelf"
-        to="/calendar/library"
-        variant="tonal"
-      >
-        {{ $i18n('events.library.scheduleLink') }}
-      </v-btn>
-
-      <v-btn
         v-if="canAdd"
         color="primary"
         prepend-icon="mdi-plus"
@@ -32,6 +22,28 @@
     <v-alert v-else-if="firebaseStore.eventsErrorDTO" :text="firebaseStore.eventsErrorDTO" type="error" />
 
     <template v-else>
+      <!-- For a committee's members and admins: only its slots still missing a parent -->
+      <v-chip-group
+        v-if="managedTypes.length > 0"
+        v-model="filter"
+        class="mb-2"
+        mandatory
+        selected-class="text-primary"
+      >
+        <v-chip filter value="all" variant="outlined">{{ $i18n('events.filter.all') }}</v-chip>
+
+        <v-chip filter value="open" variant="outlined">
+          {{ $i18n('events.filter.open') }}
+          <v-badge
+            v-if="openEvents.length > 0"
+            class="ms-4"
+            color="warning"
+            :content="openEvents.length"
+            inline
+          />
+        </v-chip>
+      </v-chip-group>
+
       <!-- Desktop: the month -->
       <v-card v-if="mdAndUp" class="mb-6">
         <div class="d-flex align-center px-2 py-1">
@@ -98,8 +110,18 @@
               <v-list-item-subtitle v-if="event.isMultiDay">{{ formatEventDates(event, locale) }}</v-list-item-subtitle>
 
               <v-list-item-subtitle v-if="typeComponent(event.type, 'summary')">
-                <component :is="typeComponent(event.type, 'summary')" :event="event" />
+                <component :is="typeComponent(event.type, 'summary')" :event="event" :hide-needs="filter === 'open'" />
               </v-list-item-subtitle>
+
+              <!-- Taking a slot right from the list, without opening the event -->
+              <div v-if="filter === 'open'" class="mt-2" @click.stop.prevent>
+                <EventNeed
+                  v-for="need in openNeeds(event)"
+                  :key="need.id"
+                  :event="event"
+                  :need="need"
+                />
+              </div>
 
               <template #append>
                 <v-chip v-if="event.isCancelled" color="error" size="small" variant="tonal">{{ $i18n('events.cancelled') }}</v-chip>
@@ -132,9 +154,9 @@
   import { useRouter } from 'vue-router'
   import { useDisplay } from 'vuetify'
   import { typeComponent } from '@/components/events/eventTypeComponents'
+  import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
   import { EVENT_TYPES, eventTitle, getEventType } from '@/config/eventTypes'
-  import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
 
@@ -142,7 +164,7 @@
   const bananaI18n = useI18n()
   const locale = computed(() => bananaI18n.locale)
   const firebaseStore = useFirebaseDataStore()
-  const authStore = useAuthStore()
+  const actions = useEventActions()
   const router = useRouter()
   const { mdAndUp } = useDisplay()
 
@@ -153,11 +175,12 @@
       firebaseStore.loadClasses(),
       firebaseStore.loadStaffDTO(),
       firebaseStore.loadStudentsDTO(),
+      firebaseStore.loadCommitteesDTO(),
     ]).catch(() => {})
   })
 
   // Anyone can add events of the open types; admins also add the admin-only ones
-  const canAdd = computed(() => authStore.isAdmin || Object.values(EVENT_TYPES).some(type => !type.adminOnly))
+  const canAdd = computed(() => Object.keys(EVENT_TYPES).some(type => actions.canCreateType(type)))
   const formOpen = ref(false)
 
   function onSaved (id) {
@@ -171,11 +194,23 @@
 
   const today = schoolDate()
   const showPast = ref(false)
-  const pastCount = computed(() => firebaseStore.eventsDTO.filter(e => e.endDate < today).length)
+  // The types whose committee the user sits on (all of them for admins)
+  const managedTypes = computed(() => Object.keys(EVENT_TYPES).filter(type => actions.manages(type)))
+  const filter = ref('all')
+  const openNeeds = event => event.needsList.filter(need => need.filled < need.quantity)
+  const openEvents = computed(() => firebaseStore.eventsDTO.filter(event => managedTypes.value.includes(event.type)
+    && !event.isCancelled
+    && event.endDate >= today
+    && openNeeds(event).length > 0))
+
+  // What the calendar shows: every event the user may see, or the open slots
+  const shownEvents = computed(() => (filter.value === 'open' ? openEvents.value : firebaseStore.eventsDTO.filter(event => actions.isVisible(event))))
+
+  const pastCount = computed(() => shownEvents.value.filter(e => e.endDate < today).length)
 
   const groups = computed(() => {
     const byMonth = new Map()
-    for (const event of firebaseStore.eventsDTO) {
+    for (const event of shownEvents.value) {
       if (!showPast.value && event.endDate < today) {
         continue
       }
@@ -201,9 +236,6 @@
   const calendar = useTemplateRef('calendar')
   const calendarDay = ref(today)
 
-  // The library schedule only once the committee has created slots
-  const hasLibrary = computed(() => firebaseStore.eventsDTO.some(event => event.type === 'library'))
-
   // Each type its colour, so weekly library slots don't drown out the rest; cancelled ones grey
   function eventColor (event) {
     if (event.isCancelled) {
@@ -213,7 +245,7 @@
   }
 
   // All-day events by date, so the day never shifts with the time zone
-  const calendarEvents = computed(() => firebaseStore.eventsDTO.map(event => ({
+  const calendarEvents = computed(() => shownEvents.value.map(event => ({
     title: eventTitle(event, $i18n),
     start: event.startDate,
     end: event.endDate,

@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { getEventType } from '@/config/eventTypes'
+import { getEventType, isForChildren } from '@/config/eventTypes'
 import { useAuthStore } from '@/stores/auth'
 import { useFirebaseDataStore } from '@/stores/firebaseData'
 
@@ -42,6 +42,42 @@ export function useEventActions () {
       .toSorted((a, b) => (a.level ?? 0) - (b.level ?? 0))
   })
 
+  // The committees the signed-in user sits on, by name: as a parent, or as staff by their email
+  const myCommittees = computed(() => {
+    const email = authStore.user?.email?.toLowerCase()
+    const ids = new Set([
+      firebaseStore.currentParent?.id,
+      ...firebaseStore.staffDTO.filter(staff => email && staff.email?.toLowerCase() === email).map(staff => staff.id),
+    ].filter(Boolean))
+    return new Set(firebaseStore.committeesDTO
+      .filter(committee => committee.members.some(member => ids.has(member.memberId)))
+      .map(committee => committee.name.trim().toLowerCase()))
+  })
+
+  // Whether the user runs a type's events: its committee's members, and admins
+  const manages = typeKey => {
+    const committee = getEventType(typeKey)?.committee
+    return !!committee && (authStore.isAdmin || myCommittees.value.has(committee.toLowerCase()))
+  }
+
+  // The types the user may create: admin-only ones by admins, a committee's by its members and admins
+  const canCreateType = typeKey => {
+    const type = getEventType(typeKey)
+    return !!type && (!type.adminOnly || authStore.isAdmin) && (!type.committee || manages(typeKey))
+  }
+
+  // Whether the event is on the user's calendar: a committee's slots for the classes they concern,
+  // the user's own sign-ups, and all of them for the committee and admins
+  const isVisible = event => {
+    const type = getEventType(event.type)
+    if (!type?.audienceOnly || manages(event.type)) {
+      return true
+    }
+    const key = dismissKey.value
+    return isForChildren(event, myChildren.value)
+      || (!!key && event.needsList.some(need => need.commitments[key]))
+  }
+
   // Admin-only types are edited by admins; a type this version doesn't know, by no one
   const canEdit = event => {
     const type = getEventType(event.type)
@@ -63,6 +99,10 @@ export function useEventActions () {
     actor,
     dismissKey,
     myChildren,
+    myCommittees,
+    manages,
+    canCreateType,
+    isVisible,
     canEdit,
     canDelete,
     seriesOf,
