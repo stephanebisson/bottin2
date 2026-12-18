@@ -12,6 +12,7 @@ import {
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore'
 import { EventDTO } from '@/dto/EventDTO.js'
 import { db } from '@/firebase'
@@ -117,6 +118,44 @@ export class EventRepository {
     } catch (error) {
       console.error(`EventRepository: Error deleting event ${id}:`, error)
       throw new Error(`Failed to delete event: ${error.message}`, { cause: error })
+    }
+  }
+
+  // Several events at once (a series, a day's ateliers), all or none; returns their ids
+  async createMany (eventDTOs, actor) {
+    for (const eventDTO of eventDTOs) {
+      this.checkValid(eventDTO)
+    }
+    // From db itself: this repository sits in a reactive store, and a batch refuses references built from its proxied collectionRef
+    const refs = eventDTOs.map(() => doc(collection(db, this.collectionName)))
+    await this.commitInBatches(refs.map((ref, index) => batch => batch.set(ref, {
+      ...eventDTOs[index].toFirestore(),
+      createdBy: actor,
+      updatedBy: actor,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    })), 'creating events')
+    return refs.map(ref => ref.id)
+  }
+
+  // A whole series created by mistake
+  async deleteMany (ids) {
+    await this.commitInBatches(ids.map(id => batch => batch.delete(doc(db, this.collectionName, id))), 'deleting events')
+  }
+
+  // A Firestore batch takes at most 500 writes
+  async commitInBatches (writes, what) {
+    try {
+      for (let start = 0; start < writes.length; start += 400) {
+        const batch = writeBatch(db)
+        for (const write of writes.slice(start, start + 400)) {
+          write(batch)
+        }
+        await batch.commit()
+      }
+    } catch (error) {
+      console.error(`EventRepository: Error ${what}:`, error)
+      throw new Error(`Failed ${what}: ${error.message}`, { cause: error })
     }
   }
 

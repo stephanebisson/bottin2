@@ -122,3 +122,36 @@ export function toDateTimeInput (date) {
   const pad = number => String(number).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
+
+// Whole days on 'YYYY-MM-DD' dates, in UTC so no time zone shifts them
+export function addDays (date, days) {
+  const day = new Date(`${date}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString().slice(0, 10)
+}
+
+// 0 for Sunday to 6 for Saturday
+export function weekdayOf (date) {
+  return new Date(`${date}T00:00:00Z`).getUTCDay()
+}
+
+// The first such weekday on or after the date
+export function nextWeekday (date, weekday) {
+  return addDays(date, (weekday - weekdayOf(date) + 7) % 7)
+}
+
+/**
+ * Every week from the first date to the last, on the first date's weekday, leaving out the days
+ * `skip` says are off (no school): { dates, skipped }.
+ */
+export function weeklyDates (first, last, skip = () => false) {
+  const dates = []
+  const skipped = []
+  if (!isDateString(first) || !isDateString(last)) {
+    return { dates, skipped }
+  }
+  for (let date = first; date <= last; date = addDays(date, 7)) {
+    (skip(date) ? skipped : dates).push(date)
+  }
+  return { dates, skipped }
+}

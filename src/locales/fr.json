@@ -1080,7 +1080,10 @@
       "pedagogicalDay": "Journée pédagogique",
       "holiday": "Congé",
       "unknown": "Événement",
-      "classActivity": "Activité de classe"
+      "classActivity": "Autre activité de classe",
+      "library": "Bibliothèque",
+      "workshop": "Atelier",
+      "parentMorning": "Matinée parent"
     },
     "field": {
       "title": "Titre",
@@ -1098,7 +1101,8 @@
       "dismissed": "Éléments masqués",
       "location": "Lieu",
       "needs": "Besoins",
-      "time": "Heure"
+      "time": "Heure",
+      "class": "Classe"
     },
     "daycare": {
       "open": "Service de garde ouvert",
@@ -1166,7 +1170,10 @@
       "save": "L'enregistrement a échoué. Réessayez.",
       "audience": "Choisissez au moins un niveau ou une classe.",
       "times": "L'heure de fin doit suivre l'heure de début.",
-      "needTimes": "Pour chaque besoin, l'heure de fin doit suivre l'heure de début."
+      "needTimes": "Pour chaque besoin, l'heure de fin doit suivre l'heure de début.",
+      "class": "Choisissez une classe.",
+      "seriesDates": "Choisissez la première et la dernière semaine.",
+      "workshops": "Nommez au moins un atelier."
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
@@ -1190,6 +1197,28 @@
       "helpWanted": "Aide demandée",
       "youVolunteer": "Vous participez : $1",
       "signedUp": "{{PLURAL:$1|Un parent inscrit|$1 parents inscrits}}"
+    },
+    "deleteThisOne": "Cette date seulement",
+    "deleteSeries": "{{PLURAL:$1|L'événement|Les $1 événements}} de la série",
+    "deleteSeriesHint": "Il fait partie d'une série de $1 événements.",
+    "series": {
+      "firstDate": "Première semaine",
+      "lastDate": "Dernière semaine",
+      "preview": "{{PLURAL:$1|Une date|$1 dates}}, chaque $2.",
+      "skipped": "{{PLURAL:$1|Un jour sans école est sauté|$1 jours sans école sont sautés}}."
+    },
+    "library": {
+      "needLabel": "Prêt de livres, lecture si possible"
+    },
+    "workshop": {
+      "list": "Ateliers",
+      "name": "Nom de l'atelier",
+      "add": "Ajouter un atelier"
+    },
+    "parentMorning": {
+      "dates": "Dates annoncées",
+      "addDate": "Ajouter une date",
+      "descriptionHint": "L'activité prévue, ou de l'aide en classe"
     }
   }
 }

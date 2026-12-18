@@ -21,67 +21,72 @@
         variant="outlined"
       />
 
-      <v-text-field
-        v-model="draft.title"
-        class="mb-2"
-        density="compact"
-        :hint="$i18n('events.form.titleHint')"
-        :label="$i18n('events.field.title')"
-        persistent-hint
-        :placeholder="$i18n(`events.type.${draft.type}`)"
-        variant="outlined"
-      />
+      <!-- Types created several at a time have their own form -->
+      <component :is="createForm" v-if="createForm" :key="draft.type" ref="createFormRef" />
 
-      <div class="d-flex flex-wrap align-center ga-2">
+      <template v-else>
         <v-text-field
-          v-model="draft.startDate"
-          class="date"
+          v-model="draft.title"
+          class="mb-2"
           density="compact"
-          :label="draft.multiDay ? $i18n('events.form.startDate') : $i18n('events.form.date')"
-          type="date"
+          :hint="$i18n('events.form.titleHint')"
+          :label="$i18n('events.field.title')"
+          persistent-hint
+          :placeholder="$i18n(`events.type.${draft.type}`)"
           variant="outlined"
         />
 
-        <v-text-field
-          v-if="draft.multiDay"
-          v-model="draft.endDate"
-          class="date"
-          density="compact"
-          :label="$i18n('events.form.endDate')"
-          :min="draft.startDate"
-          type="date"
-          variant="outlined"
-        />
-      </div>
+        <div class="d-flex flex-wrap align-center ga-2">
+          <v-text-field
+            v-model="draft.startDate"
+            class="date"
+            density="compact"
+            :label="draft.multiDay ? $i18n('events.form.startDate') : $i18n('events.form.date')"
+            type="date"
+            variant="outlined"
+          />
 
-      <v-checkbox
-        v-model="draft.multiDay"
-        class="mb-2"
-        density="compact"
-        hide-details
-        :label="$i18n('events.form.multiDay')"
-      />
-
-      <!-- What is already on those days: a warning, never a block -->
-      <v-alert
-        v-if="sameDayEvents.length > 0"
-        class="mb-2"
-        density="compact"
-        type="info"
-        variant="tonal"
-      >
-        {{ $i18n('events.form.sameDay', sameDayEvents.length) }}
-        <div v-for="other in sameDayEvents" :key="other.id" class="text-body-small">
-          {{ eventTitle(other, $i18n) }} · {{ formatEventDates(other, locale) }}
+          <v-text-field
+            v-if="draft.multiDay"
+            v-model="draft.endDate"
+            class="date"
+            density="compact"
+            :label="$i18n('events.form.endDate')"
+            :min="draft.startDate"
+            type="date"
+            variant="outlined"
+          />
         </div>
-      </v-alert>
 
-      <component
-        :is="typeForm"
-        v-if="typeForm"
-        class="mt-2"
-        :draft="draft"
-      />
+        <v-checkbox
+          v-model="draft.multiDay"
+          class="mb-2"
+          density="compact"
+          hide-details
+          :label="$i18n('events.form.multiDay')"
+        />
+
+        <!-- What is already on those days: a warning, never a block -->
+        <v-alert
+          v-if="sameDayEvents.length > 0"
+          class="mb-2"
+          density="compact"
+          type="info"
+          variant="tonal"
+        >
+          {{ $i18n('events.form.sameDay', sameDayEvents.length) }}
+          <div v-for="other in sameDayEvents" :key="other.id" class="text-body-small">
+            {{ eventTitle(other, $i18n) }} · {{ formatEventDates(other, locale) }}
+          </div>
+        </v-alert>
+
+        <component
+          :is="typeForm"
+          v-if="typeForm"
+          class="mt-2"
+          :draft="draft"
+        />
+      </template>
 
       <v-alert
         v-for="error in errors"
@@ -106,7 +111,7 @@
 </template>
 
 <script setup>
-  import { computed, reactive, ref, watch } from 'vue'
+  import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
   import { useI18n } from 'vue-banana-i18n'
   import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
@@ -205,6 +210,8 @@
   })
 
   const typeForm = computed(() => typeComponent(draft.type, 'form'))
+  const createForm = computed(() => (props.event ? null : typeComponent(draft.type, 'create')))
+  const createFormRef = useTemplateRef('createFormRef')
 
   const errors = ref([])
   const saving = ref(false)
@@ -259,7 +266,28 @@
     return props.event ? props.event.withUpdates(fields) : new EventDTO({ type: draft.type, ...fields })
   }
 
+  // The events of a creation form, all valid or none created
+  async function saveMany () {
+    const { events, errors: formErrors } = createFormRef.value.build()
+    errors.value = [...new Set([...formErrors, ...events.flatMap(event => event.getValidationErrors())])]
+    if (errors.value.length > 0) {
+      return
+    }
+    saving.value = true
+    try {
+      emit('saved', await actions.createMany(events))
+    } catch (error) {
+      console.error('Error creating events:', error)
+      errors.value = ['events.error.save']
+    } finally {
+      saving.value = false
+    }
+  }
+
   async function save () {
+    if (createForm.value) {
+      return saveMany()
+    }
     const event = buildEvent()
     errors.value = event.getValidationErrors()
     if (errors.value.length > 0) {

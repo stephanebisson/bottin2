@@ -148,12 +148,24 @@ describe('home items of a class activity', () => {
     expect(itemsFor(byLevel, { kids: otherClass })).toEqual(['helpWanted:action'])
   })
 
-  test('once the needs are filled, the others see the activity only in the coming days', () => {
+  test('once the needs are filled, nothing is left to do: the activity stays on the calendar only', () => {
     const full = classActivity({
       needs: { n1: { quantity: 2, commitments: { p2: signedUp('p2'), p3: signedUp('p3') } } },
     })
-    expect(itemsFor(full, { now: '2027-01-20T10:00:00' })).toEqual([])
-    expect(itemsFor(full)).toEqual(['event:info'])
+    expect(itemsFor(full)).toEqual([])
+  })
+
+  test('the library asks no one: the committee fills its schedule; its volunteers still see their slot', () => {
+    const library = classActivity({ type: 'library' })
+    expect(itemsFor(library)).toEqual([])
+    expect(itemsFor(library, { uid: 'uid_creator' })).toEqual([])
+    const taken = classActivity({ type: 'library', needs: { n1: { quantity: 1, commitments: { parent_1: signedUp('parent_1') } } } })
+    expect(itemsFor(taken)).toEqual(['volunteering:info'])
+  })
+
+  test('ateliers and matinées ask the audience, their creator included', () => {
+    expect(itemsFor(classActivity({ type: 'workshop', audience: { type: 'all', ids: [] } }), { kids: [] })).toEqual(['helpWanted:action'])
+    expect(itemsFor(classActivity({ type: 'parentMorning' }), { uid: 'uid_creator' })).toEqual(['helpWanted:action'])
   })
 
   test('a volunteer sees their sign-up, even once the event is cancelled', () => {

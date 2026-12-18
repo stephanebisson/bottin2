@@ -161,19 +161,37 @@ export const EVENT_TYPES = {
     homeItems: (event, ctx) => [noSchoolItem(event, ctx)],
     fieldLabels: {},
   },
-  // Any parent creates one; its audience decides whose home card it reaches
-  classActivity: {
+  // Each class's weekly slot, created as a series by the library committee, which fills it itself
+  library: activityType({ color: 'teal', helpWanted: false, weekly: true }),
+  // Several each Wednesday afternoon, for the whole school, created by the ateliers committee
+  workshop: activityType({ color: 'deep-purple' }),
+  // A class's morning with parents, on the dates the teacher announces
+  parentMorning: activityType({ color: 'pink' }),
+  // The catch-all, last in the list: any parent creates one; its audience decides whose home card it reaches
+  classActivity: activityType({ color: 'primary', creatorItem: true }),
+}
+
+/**
+ * A type built on activities: a time, a place, an audience and parent needs.
+ * - helpWanted: families in the audience are asked while a need has room
+ * - creatorItem: its creator follows how the needs stand
+ * - weekly: created as a weekly series
+ */
+function activityType ({ color, helpWanted = true, creatorItem = false, weekly = false }) {
+  return {
+    color,
     needs: true,
     audience: true,
+    weekly,
     // Its volunteers still see it once cancelled
     homeItemsWhenCancelled: true,
     validateDetails: validateClassActivity,
-    homeItems: classActivityItems,
+    homeItems: (event, ctx) => activityItems(event, ctx, { helpWanted, creatorItem }),
     fieldLabels: {
       'details.startTime': 'events.field.time',
       'details.endTime': 'events.field.time',
     },
-  },
+  }
 }
 
 // Optional start and end times of the day: "09:00"
@@ -201,34 +219,28 @@ export function isForChildren (event, children) {
 }
 
 /**
- * A class activity on one parent's card, one item at most:
+ * An activity on one parent's card, one item at most, and only when there is something to do or to know:
  * - their own sign-up ("Vous participez"), kept when the event is cancelled
- * - for its creator, how the needs stand
- * - for families in its audience, help wanted while a need has room
- * - otherwise, for families in its audience, the activity itself in the coming days
+ * - for its creator, how the needs stand (creatorItem)
+ * - for families in its audience, help wanted while a need has room (helpWanted)
+ * An activity with nothing to do stays on the calendar only.
  */
-function classActivityItems (event, { parentId, uid, children, today }) {
+function activityItems (event, { parentId, uid, children, today }, { helpWanted, creatorItem }) {
   if (event.endDate < today) {
     return []
   }
-  const item = (key, priority, role) => ({ key, priority, due: event.startDate, kind: 'classActivity', props: { role } })
+  const item = (key, priority, role) => ({ key, priority, due: event.startDate, kind: 'activity', props: { role } })
   if (event.committedNeeds(parentId).length > 0) {
     return [item('volunteering', 'info', 'volunteer')]
   }
   if (event.isCancelled) {
     return []
   }
-  if (uid && event.createdBy?.uid === uid && event.hasNeeds) {
+  if (creatorItem && uid && event.createdBy?.uid === uid && event.hasNeeds) {
     return [item('myRequest', 'info', 'creator')]
   }
-  if (!isForChildren(event, children)) {
-    return []
-  }
-  if (event.needsList.some(need => need.filled < need.quantity)) {
+  if (helpWanted && isForChildren(event, children) && event.needsList.some(need => need.filled < need.quantity)) {
     return [item('helpWanted', 'action', 'helpWanted')]
-  }
-  if (daysBetween(today, event.startDate) <= HOME_DAYS_AHEAD) {
-    return [item('event', 'info', 'info')]
   }
   return []
 }

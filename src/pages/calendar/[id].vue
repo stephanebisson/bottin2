@@ -48,17 +48,19 @@
           <component :is="detail" v-if="detail" :event="event" />
         </v-card-text>
 
-        <v-card-actions v-if="actions.canEdit(event)" class="flex-wrap">
-          <v-btn prepend-icon="mdi-pencil" @click="formOpen = true">{{ $i18n('events.edit') }}</v-btn>
+        <v-card-actions v-if="actions.canEdit(event) || actions.canDelete(event)" class="flex-wrap">
+          <template v-if="actions.canEdit(event)">
+            <v-btn prepend-icon="mdi-pencil" @click="formOpen = true">{{ $i18n('events.edit') }}</v-btn>
 
-          <v-btn :loading="saving" @click="toggleCancelled">
-            {{ event.isCancelled ? $i18n('events.restore') : $i18n('events.cancelEvent') }}
-          </v-btn>
+            <v-btn :loading="saving" @click="toggleCancelled">
+              {{ event.isCancelled ? $i18n('events.restore') : $i18n('events.cancelEvent') }}
+            </v-btn>
+          </template>
 
           <v-spacer />
 
           <v-btn
-            v-if="authStore.isAdmin"
+            v-if="actions.canDelete(event)"
             color="error"
             prepend-icon="mdi-delete-outline"
             @click="deleteOpen = true"
@@ -85,10 +87,25 @@
           <v-card-title>{{ $i18n('events.deleteTitle') }}</v-card-title>
           <v-card-text>{{ $i18n('events.deleteConfirm') }}</v-card-text>
 
-          <v-card-actions>
+          <v-card-text v-if="series.length > 1" class="pt-0">{{ $i18n('events.deleteSeriesHint', series.length) }}</v-card-text>
+
+          <v-card-actions class="flex-wrap">
             <v-spacer />
             <v-btn @click="deleteOpen = false">{{ $i18n('common.cancel') }}</v-btn>
-            <v-btn color="error" :loading="saving" variant="flat" @click="remove">{{ $i18n('common.delete') }}</v-btn>
+
+            <v-btn color="error" :loading="saving" variant="flat" @click="remove(false)">
+              {{ series.length > 1 ? $i18n('events.deleteThisOne') : $i18n('common.delete') }}
+            </v-btn>
+
+            <v-btn
+              v-if="series.length > 1"
+              color="error"
+              :loading="saving"
+              variant="flat"
+              @click="remove(true)"
+            >
+              {{ $i18n('events.deleteSeries', series.length) }}
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -104,7 +121,6 @@
   import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
   import { eventTitle } from '@/config/eventTypes'
-  import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates } from '@/utils/eventDates'
 
@@ -114,7 +130,6 @@
   const route = useRoute()
   const router = useRouter()
   const firebaseStore = useFirebaseDataStore()
-  const authStore = useAuthStore()
   const actions = useEventActions()
 
   const event = computed(() => firebaseStore.eventsDTO.find(e => e.id === route.params.id) ?? null)
@@ -163,10 +178,13 @@
     }
   }
 
-  async function remove () {
+  // The events created with this one, when it was one of several
+  const series = computed(() => (event.value ? actions.seriesOf(event.value) : []))
+
+  async function remove (wholeSeries) {
     saving.value = true
     try {
-      await actions.remove(event.value)
+      await (wholeSeries ? actions.removeSeries(event.value) : actions.remove(event.value))
       router.replace('/calendar')
     } catch (error) {
       console.error('Error deleting event:', error)

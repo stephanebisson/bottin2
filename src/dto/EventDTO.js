@@ -19,7 +19,7 @@ const META_FIELDS = new Set(['createdBy', 'updatedBy', 'createdAt', 'updatedAt']
 
 const CONTENT_FIELDS = new Set([
   'type', 'title', 'description', 'location', 'allDay', 'startDate', 'endDate', 'start', 'end',
-  'audience', 'status', 'needs', 'attendance', 'dismissed', 'details', 'schemaVersion', 'schoolYear',
+  'audience', 'status', 'needs', 'attendance', 'dismissed', 'details', 'schemaVersion', 'schoolYear', 'seriesId',
 ])
 
 function isPlainObject (value) {
@@ -56,6 +56,8 @@ export class EventDTO {
       ids: Array.isArray(audience.ids) ? audience.ids : [],
     }
     this.status = EVENT_STATUSES.includes(fields.status) ? fields.status : 'published'
+    // Events created together (a weekly series, a day's ateliers) share it, so they can be deleted together
+    this.seriesId = fields.seriesId || null
     // Needs keyed by id; each commitment keyed by who made it, so two sign-ups never overwrite each other.
     // A kind this version doesn't know is kept as it is
     const needs = isPlainObject(fields.needs) ? fields.needs : {}
@@ -202,6 +204,7 @@ export class EventDTO {
       end: this.end,
       audience: this.audience,
       status: this.status,
+      seriesId: this.seriesId,
       needs: this.needs,
       attendance: this.attendance,
       dismissed: this.dismissed,

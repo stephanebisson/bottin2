@@ -48,6 +48,15 @@ export function useEventActions () {
     return !!type && (!type.adminOnly || authStore.isAdmin)
   }
 
+  // An event created by mistake: deleted by its creator or an admin (admin-only types, by admins only)
+  const canDelete = event => authStore.isAdmin
+    || (!!event.createdBy?.uid && event.createdBy.uid === authStore.user?.uid && !getEventType(event.type)?.adminOnly)
+
+  // The events created with this one that the user may delete
+  const seriesOf = event => (event.seriesId
+    ? firebaseStore.eventsDTO.filter(other => other.seriesId === event.seriesId && canDelete(other))
+    : [])
+
   const refresh = () => firebaseStore.refreshEventsDTO()
 
   return {
@@ -55,10 +64,19 @@ export function useEventActions () {
     dismissKey,
     myChildren,
     canEdit,
+    canDelete,
+    seriesOf,
     async create (event) {
       const id = await repository.create(event, actor())
       await refresh()
       return id
+    },
+    // Several events made together share a series id; returns the first one's id
+    async createMany (events) {
+      const seriesId = events.length > 1 ? `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` : null
+      const ids = await repository.createMany(events.map(event => event.withUpdates({ seriesId })), actor())
+      await refresh()
+      return ids[0]
     },
     async save (before, after) {
       await repository.update(before, after, actor())
@@ -85,6 +103,10 @@ export function useEventActions () {
     },
     async remove (event) {
       await repository.delete(event.id)
+      await refresh()
+    },
+    async removeSeries (event) {
+      await repository.deleteMany(seriesOf(event).map(other => other.id))
       await refresh()
     },
   }

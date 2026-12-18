@@ -1073,7 +1073,10 @@
       "pedagogicalDay": "Pedagogical day",
       "holiday": "Holiday",
       "unknown": "Event",
-      "classActivity": "Class activity"
+      "classActivity": "Other class activity",
+      "library": "Library",
+      "workshop": "Workshop",
+      "parentMorning": "Parents' morning"
     },
     "field": {
       "title": "Title",
@@ -1091,7 +1094,8 @@
       "dismissed": "Hidden items",
       "location": "Place",
       "needs": "Needs",
-      "time": "Time"
+      "time": "Time",
+      "class": "Class"
     },
     "daycare": {
       "open": "Daycare open",
@@ -1159,7 +1163,10 @@
       "save": "Saving failed. Try again.",
       "audience": "Pick at least one grade or class.",
       "times": "The end time must come after the start time.",
-      "needTimes": "For each need, the end time must come after the start time."
+      "needTimes": "For each need, the end time must come after the start time.",
+      "class": "Pick a class.",
+      "seriesDates": "Pick the first and last week.",
+      "workshops": "Name at least one workshop."
     },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
@@ -1183,6 +1190,28 @@
       "helpWanted": "Help wanted",
       "youVolunteer": "You're helping: $1",
       "signedUp": "{{PLURAL:$1|One parent signed up|$1 parents signed up}}"
+    },
+    "deleteThisOne": "This date only",
+    "deleteSeries": "All $1 events of the series",
+    "deleteSeriesHint": "It's part of a series of $1 events.",
+    "series": {
+      "firstDate": "First week",
+      "lastDate": "Last week",
+      "preview": "{{PLURAL:$1|One date|$1 dates}}, every $2.",
+      "skipped": "{{PLURAL:$1|One day without school is skipped|$1 days without school are skipped}}."
+    },
+    "library": {
+      "needLabel": "Book lending, reading if possible"
+    },
+    "workshop": {
+      "list": "Workshops",
+      "name": "Workshop name",
+      "add": "Add a workshop"
+    },
+    "parentMorning": {
+      "dates": "Announced dates",
+      "addDate": "Add a date",
+      "descriptionHint": "The planned activity, or help in class"
     }
   }
 }

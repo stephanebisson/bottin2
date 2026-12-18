@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { daysBetween, describeDeadline, formatEventDates, isDateString, schoolYearOfDate } from './eventDates.js'
+import { addDays, daysBetween, describeDeadline, formatEventDates, isDateString, nextWeekday, schoolYearOfDate, weeklyDates } from './eventDates.js'
 
 describe('eventDates', () => {
   test('isDateString', () => {
@@ -39,5 +39,20 @@ describe('formatEventDates', () => {
 
   test('English', () => {
     expect(formatEventDates(event('2026-12-21', '2027-01-01'), 'en')).toBe('December 21 to January 1')
+  })
+})
+
+describe('weekly series', () => {
+  test('nextWeekday and addDays cross months', () => {
+    expect(nextWeekday('2026-12-17', 3)).toBe('2026-12-23')
+    expect(nextWeekday('2026-12-23', 3)).toBe('2026-12-23')
+    expect(addDays('2026-12-30', 7)).toBe('2027-01-06')
+  })
+
+  test('every week on the first day, no-school days left out', () => {
+    const { dates, skipped } = weeklyDates('2027-01-05', '2027-02-02', date => date === '2027-01-19')
+    expect(dates).toEqual(['2027-01-05', '2027-01-12', '2027-01-26', '2027-02-02'])
+    expect(skipped).toEqual(['2027-01-19'])
+    expect(weeklyDates('', '2027-02-02').dates).toEqual([])
   })
 })

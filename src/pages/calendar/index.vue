@@ -123,7 +123,7 @@
   import { useDisplay } from 'vuetify'
   import { typeComponent } from '@/components/events/eventTypeComponents'
   import { useTranslate } from '@/composables/useTranslate'
-  import { EVENT_TYPES, eventTitle } from '@/config/eventTypes'
+  import { EVENT_TYPES, eventTitle, getEventType } from '@/config/eventTypes'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
@@ -191,12 +191,20 @@
   const calendar = useTemplateRef('calendar')
   const calendarDay = ref(today)
 
+  // Each type its colour, so weekly library slots don't drown out the rest; cancelled ones grey
+  function eventColor (event) {
+    if (event.isCancelled) {
+      return 'grey'
+    }
+    return event.isNoSchool ? 'secondary' : (getEventType(event.type)?.color ?? 'primary')
+  }
+
   // All-day events by date, so the day never shifts with the time zone
   const calendarEvents = computed(() => firebaseStore.eventsDTO.map(event => ({
     title: eventTitle(event, $i18n),
     start: event.startDate,
     end: event.endDate,
-    color: event.isCancelled ? 'grey' : (event.isNoSchool ? 'secondary' : 'primary'),
+    color: eventColor(event),
     eventId: event.id,
   })))
 </script>

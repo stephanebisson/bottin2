@@ -62,16 +62,26 @@ service cloud.firestore {
                .hasOnly(['responses']);
     }
 
+    // Who created an event is set once, by that person, and decides who may delete it
+    function createdByMe() {
+      return request.resource.data.get('createdBy', {}).get('uid', '') == request.auth.uid;
+    }
+    function creatorUnchanged() {
+      return request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
+    }
+
     match /events/{eventId} {
       allow read: if verified();
-      allow create: if verified() && request.resource.data.updatedBy.uid == request.auth.uid
+      allow create: if verified() && request.resource.data.updatedBy.uid == request.auth.uid && createdByMe()
         && (!(request.resource.data.type in adminOnlyTypes()) || isAdmin());
-      allow update: if verified() && request.resource.data.updatedBy.uid == request.auth.uid
+      allow update: if verified() && request.resource.data.updatedBy.uid == request.auth.uid && creatorUnchanged()
         && (isAdmin()
           || (!(resource.data.type in adminOnlyTypes()) && !(request.resource.data.type in adminOnlyTypes()))
           || onlyParentAnswers());
-      // Everyone else cancels instead
-      allow delete: if isAdmin();
+      // An event created by mistake is deleted by its creator or an admin; anyone else cancels instead
+      allow delete: if isAdmin()
+        || (verified() && resource.data.get('createdBy', {}).get('uid', '') == request.auth.uid
+          && !(resource.data.type in adminOnlyTypes()));
 
       // Written only by the recordEventHistory function
       match /history/{entryId} {
