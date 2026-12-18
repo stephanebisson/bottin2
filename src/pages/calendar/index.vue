@@ -5,6 +5,16 @@
       <v-spacer />
 
       <v-btn
+        v-if="hasLibrary"
+        class="mr-2"
+        prepend-icon="mdi-bookshelf"
+        to="/calendar/library"
+        variant="tonal"
+      >
+        {{ $i18n('events.library.scheduleLink') }}
+      </v-btn>
+
+      <v-btn
         v-if="canAdd"
         color="primary"
         prepend-icon="mdi-plus"
@@ -190,6 +200,9 @@
 
   const calendar = useTemplateRef('calendar')
   const calendarDay = ref(today)
+
+  // The library schedule only once the committee has created slots
+  const hasLibrary = computed(() => firebaseStore.eventsDTO.some(event => event.type === 'library'))
 
   // Each type its colour, so weekly library slots don't drown out the rest; cancelled ones grey
   function eventColor (event) {

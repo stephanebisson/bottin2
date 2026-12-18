@@ -1201,7 +1201,16 @@
       "skipped": "{{PLURAL:$1|One day without school is skipped|$1 days without school are skipped}}."
     },
     "library": {
-      "needLabel": "Book lending, reading if possible"
+      "needLabel": "Book lending, reading if possible",
+      "scheduleTitle": "Library schedule",
+      "openCount": "{{PLURAL:$1|One upcoming slot needs|$1 upcoming slots need}} a parent.",
+      "allTaken": "Every upcoming slot has a parent.",
+      "empty": "No library slots yet. The committee creates them with Add, type Library.",
+      "showPast": "Past weeks",
+      "week": "Week of",
+      "nobody": "Nobody",
+      "take": "I'll take it",
+      "scheduleLink": "Library schedule"
     },
     "workshop": {
       "list": "Workshops",

@@ -46,6 +46,17 @@
           <div v-if="event.description" class="text-body-medium description mb-4">{{ event.description }}</div>
 
           <component :is="detail" v-if="detail" :event="event" />
+
+          <v-btn
+            v-if="event.type === 'library'"
+            class="mt-3"
+            prepend-icon="mdi-bookshelf"
+            size="small"
+            to="/calendar/library"
+            variant="tonal"
+          >
+            {{ $i18n('events.library.scheduleLink') }}
+          </v-btn>
         </v-card-text>
 
         <v-card-actions v-if="actions.canEdit(event) || actions.canDelete(event)" class="flex-wrap">
