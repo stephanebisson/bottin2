@@ -54,25 +54,24 @@
       <v-btn v-for="type in AUDIENCES" :key="type" :value="type">{{ $i18n(`events.audience.${type}`) }}</v-btn>
     </v-btn-toggle>
 
-    <!-- Classes, as chips to tick -->
-    <v-chip-group
-      v-if="draft.audience.type === 'class'"
-      v-model="draft.audience.ids"
-      class="mb-2"
-      column
-      filter
-      multiple
-    >
-      <v-chip
+    <!-- Classes to tick, each with its grades and teacher so a name alone isn't enough to go by -->
+    <div v-if="draft.audience.type === 'class'" class="mb-2">
+      <v-checkbox
         v-for="option in classOptions"
         :key="option.value"
-        :title="option.subtitle"
+        v-model="draft.audience.ids"
+        density="compact"
+        hide-details
         :value="option.value"
-        variant="outlined"
       >
-        {{ option.title }}
-      </v-chip>
-    </v-chip-group>
+        <template #label>
+          <div>
+            <div class="text-body-medium">{{ option.title }}</div>
+            <div class="text-body-small text-medium-emphasis">{{ [option.levels, option.teacher].filter(Boolean).join(' · ') }}</div>
+          </div>
+        </template>
+      </v-checkbox>
+    </div>
 
     <div class="text-title-small mt-4">{{ $i18n('events.needs.title') }}</div>
     <div class="text-body-small text-medium-emphasis mb-2">{{ $i18n('events.needs.formHint') }}</div>
