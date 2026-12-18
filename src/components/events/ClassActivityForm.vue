@@ -54,32 +54,25 @@
       <v-btn v-for="type in AUDIENCE_TYPES" :key="type" :value="type">{{ $i18n(`events.audience.${type}`) }}</v-btn>
     </v-btn-toggle>
 
+    <!-- Grades or classes, as chips to tick -->
     <v-chip-group
-      v-if="draft.audience.type === 'level'"
+      v-if="draft.audience.type !== 'all'"
       v-model="draft.audience.ids"
       class="mb-2"
       column
       filter
       multiple
     >
-      <v-chip v-for="option in levelOptions" :key="option.value" :value="option.value" variant="outlined">
+      <v-chip
+        v-for="option in draft.audience.type === 'level' ? levelOptions : classOptions"
+        :key="option.value"
+        :title="option.subtitle"
+        :value="option.value"
+        variant="outlined"
+      >
         {{ option.title }}
       </v-chip>
     </v-chip-group>
-
-    <v-select
-      v-if="draft.audience.type === 'class'"
-      v-model="draft.audience.ids"
-      chips
-      class="mb-2"
-      density="compact"
-      hide-details
-      item-props
-      :items="classOptions"
-      :label="$i18n('events.audience.pickClasses')"
-      multiple
-      variant="outlined"
-    />
 
     <div class="text-title-small mt-4">{{ $i18n('events.needs.title') }}</div>
     <div class="text-body-small text-medium-emphasis mb-2">{{ $i18n('events.needs.formHint') }}</div>

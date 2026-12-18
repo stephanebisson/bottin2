@@ -1167,8 +1167,7 @@
     "audience": {
       "all": "Whole school",
       "level": "Grades",
-      "class": "Classes",
-      "pickClasses": "Classes"
+      "class": "Classes"
     },
     "needs": {
       "title": "Help needed",
