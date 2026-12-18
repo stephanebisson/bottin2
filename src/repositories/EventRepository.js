@@ -82,6 +82,14 @@ export class EventRepository {
       : { path, deleted: true }], actor)
   }
 
+  // Signs someone up for a need ({ who, quantity, addedBy, at }), or with null withdraws them
+  async setCommitment (eventId, needId, whoKey, commitment, actor) {
+    const path = ['needs', needId, 'commitments', whoKey]
+    await this.writeChanges(eventId, [commitment
+      ? { path, value: commitment, deleted: false }
+      : { path, deleted: true }], actor)
+  }
+
   // ✕ on a home card item
   async dismiss (eventId, parentId, itemKey, actor) {
     await this.writeChanges(eventId, [{ path: ['dismissed', parentId, itemKey], value: new Date(), deleted: false }], actor)

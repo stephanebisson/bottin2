@@ -1072,7 +1072,8 @@
     "type": {
       "pedagogicalDay": "Pedagogical day",
       "holiday": "Holiday",
-      "unknown": "Event"
+      "unknown": "Event",
+      "classActivity": "Class activity"
     },
     "field": {
       "title": "Title",
@@ -1080,14 +1081,17 @@
       "startDate": "Date",
       "endDate": "Last day",
       "status": "Status",
-      "audience": "Audience",
+      "audience": "For whom",
       "theme": "Theme",
       "activities": "Activities",
       "daycareStatus": "Daycare",
       "daycareRegistration": "Daycare sign-up",
       "attendanceOptions": "Attendance options",
       "attendanceResponses": "Attendance",
-      "dismissed": "Hidden items"
+      "dismissed": "Hidden items",
+      "location": "Place",
+      "needs": "Needs",
+      "time": "Time"
     },
     "daycare": {
       "open": "Daycare open",
@@ -1128,7 +1132,9 @@
       "aChild": "A child",
       "answerRemoved": "answer removed",
       "cancelled": "$1 cancelled the event",
-      "restored": "$1 restored the event"
+      "restored": "$1 restored the event",
+      "volunteered": "$1 signed up for “$2”",
+      "withdrew": "$1 withdrew from “$2”"
     },
     "form": {
       "newTitle": "New event",
@@ -1138,7 +1144,10 @@
       "date": "Date",
       "startDate": "First day",
       "endDate": "Last day",
-      "multiDay": "Several days"
+      "multiDay": "Several days",
+      "startTime": "Start",
+      "endTime": "End",
+      "sameDay": "{{PLURAL:$1|Another event|$1 other events}} on that day:"
     },
     "error": {
       "type": "Choose a type.",
@@ -1147,10 +1156,35 @@
       "registrationDates": "Enter when sign-up opens and closes.",
       "registrationOrder": "Sign-up must close after it opens.",
       "registrationUrl": "The sign-up link must start with https://",
-      "save": "Saving failed. Try again."
+      "save": "Saving failed. Try again.",
+      "audience": "Pick at least one grade or class.",
+      "times": "The end time must come after the start time.",
+      "needTimes": "For each need, the end time must come after the start time."
     },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
-    "today": "Today"
+    "today": "Today",
+    "audience": {
+      "all": "Whole school",
+      "level": "Grades",
+      "class": "Classes",
+      "pickClasses": "Classes"
+    },
+    "needs": {
+      "title": "Help needed",
+      "formHint": "How many parents, for what and when. The families concerned will see it on their home page.",
+      "add": "Add a need",
+      "quantity": "Number",
+      "label": "For what (e.g. go along to the museum)",
+      "defaultLabel": "Help",
+      "fill": "$1 of $2",
+      "full": "$1 of $2 · Full",
+      "summary": "Help: $1 of $2",
+      "volunteer": "I'll help",
+      "withdraw": "Withdraw",
+      "helpWanted": "Help wanted",
+      "youVolunteer": "You're helping: $1",
+      "signedUp": "{{PLURAL:$1|One parent signed up|$1 parents signed up}}"
+    }
   }
 }

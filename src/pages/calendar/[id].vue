@@ -131,10 +131,12 @@
   }
 
   onMounted(async () => {
-    // Students give the children's names, for attendance and the history
+    // Students give the children's names, for attendance and the history; classes and staff, the audience
     await Promise.all([
       firebaseStore.loadEventsDTO(),
       firebaseStore.loadStudentsDTO(),
+      firebaseStore.loadClasses(),
+      firebaseStore.loadStaffDTO(),
     ]).catch(() => {})
   })
 

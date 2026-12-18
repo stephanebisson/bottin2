@@ -137,7 +137,13 @@
   const { mdAndUp } = useDisplay()
 
   onMounted(() => {
-    firebaseStore.loadEventsDTO().catch(() => {})
+    // Classes and staff name an event's audience; students name each family's children
+    Promise.all([
+      firebaseStore.loadEventsDTO(),
+      firebaseStore.loadClasses(),
+      firebaseStore.loadStaffDTO(),
+      firebaseStore.loadStudentsDTO(),
+    ]).catch(() => {})
   })
 
   // Anyone can add events of the open types; admins also add the admin-only ones

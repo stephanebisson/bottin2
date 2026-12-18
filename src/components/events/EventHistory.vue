@@ -42,6 +42,18 @@
     return `${student?.fullName ?? $i18n('events.history.aChild')} : ${answer}`
   }
 
+  // A sign-up is recorded whole: needs.n1.commitments.parent_abc
+  const isCommitment = change => change.path[0] === 'needs' && change.path[2] === 'commitments' && change.path.length === 4
+
+  // "Léa Tremblay : inscription à « Accompagner au musée »" for a sign-up or a withdrawal
+  function commitmentText (change) {
+    const need = props.event.needs[change.path[1]]
+    const commitment = change.after ?? change.before
+    const name = commitment?.who?.name ?? $i18n('events.history.someone')
+    const label = need?.label || $i18n('events.needs.defaultLabel')
+    return $i18n(change.after ? 'events.history.volunteered' : 'events.history.withdrew', name, label)
+  }
+
   function describe (entry) {
     const who = entry.by?.name || $i18n('events.history.someone')
     if (entry.action === 'created') {
@@ -51,9 +63,18 @@
     if (status && entry.changes.length === 1) {
       return $i18n(status.after === 'cancelled' ? 'events.history.cancelled' : 'events.history.restored', who)
     }
+    // Sign-ups and withdrawals read on their own: "Léa Tremblay : inscription à « Accompagner au musée »"
+    const changes = (entry.changes ?? []).filter(change => change.path[0] !== 'dismissed')
+    if (changes.length > 0 && changes.every(change => isCommitment(change))) {
+      return changes.map(change => commitmentText(change)).join(', ')
+    }
     const parts = new Set()
     for (const change of entry.changes ?? []) {
       if (change.path[0] === 'dismissed') {
+        continue
+      }
+      if (isCommitment(change)) {
+        parts.add(commitmentText(change))
         continue
       }
       if (change.path[0] === 'attendance' && change.path[1] === 'responses' && change.path.length >= 3) {

@@ -1079,7 +1079,8 @@
     "type": {
       "pedagogicalDay": "Journée pédagogique",
       "holiday": "Congé",
-      "unknown": "Événement"
+      "unknown": "Événement",
+      "classActivity": "Activité de classe"
     },
     "field": {
       "title": "Titre",
@@ -1094,7 +1095,10 @@
       "daycareRegistration": "Inscription au service de garde",
       "attendanceOptions": "Choix de présence",
       "attendanceResponses": "Présence",
-      "dismissed": "Éléments masqués"
+      "dismissed": "Éléments masqués",
+      "location": "Lieu",
+      "needs": "Besoins",
+      "time": "Heure"
     },
     "daycare": {
       "open": "Service de garde ouvert",
@@ -1135,7 +1139,9 @@
       "aChild": "Un enfant",
       "answerRemoved": "réponse retirée",
       "cancelled": "$1 a annulé l'événement",
-      "restored": "$1 a rétabli l'événement"
+      "restored": "$1 a rétabli l'événement",
+      "volunteered": "$1 : inscription à « $2 »",
+      "withdrew": "$1 : retrait de « $2 »"
     },
     "form": {
       "newTitle": "Nouvel événement",
@@ -1145,7 +1151,10 @@
       "date": "Date",
       "startDate": "Premier jour",
       "endDate": "Dernier jour",
-      "multiDay": "Plusieurs jours"
+      "multiDay": "Plusieurs jours",
+      "startTime": "Début",
+      "endTime": "Fin",
+      "sameDay": "{{PLURAL:$1|Un autre événement|$1 autres événements}} ce jour-là :"
     },
     "error": {
       "type": "Choisissez un type.",
@@ -1154,10 +1163,35 @@
       "registrationDates": "Indiquez le début et la fin des inscriptions.",
       "registrationOrder": "La fin des inscriptions doit suivre le début.",
       "registrationUrl": "Le lien d'inscription doit commencer par https://",
-      "save": "L'enregistrement a échoué. Réessayez."
+      "save": "L'enregistrement a échoué. Réessayez.",
+      "audience": "Choisissez au moins un niveau ou une classe.",
+      "times": "L'heure de fin doit suivre l'heure de début.",
+      "needTimes": "Pour chaque besoin, l'heure de fin doit suivre l'heure de début."
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "today": "Aujourd'hui"
+    "today": "Aujourd'hui",
+    "audience": {
+      "all": "Toute l'école",
+      "level": "Niveaux",
+      "class": "Classes",
+      "pickClasses": "Classes"
+    },
+    "needs": {
+      "title": "Besoin d'aide",
+      "formHint": "Combien de parents, pour quoi et quand. Les parents concernés le verront sur leur page d'accueil.",
+      "add": "Ajouter un besoin",
+      "quantity": "Nombre",
+      "label": "Pour quoi (ex. accompagner au musée)",
+      "defaultLabel": "Aide",
+      "fill": "$1 sur $2",
+      "full": "$1 sur $2 · Complet",
+      "summary": "Aide : $1 sur $2",
+      "volunteer": "Je participe",
+      "withdraw": "Me retirer",
+      "helpWanted": "Aide demandée",
+      "youVolunteer": "Vous participez : $1",
+      "signedUp": "{{PLURAL:$1|Un parent inscrit|$1 parents inscrits}}"
+    }
   }
 }

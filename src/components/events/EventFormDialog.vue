@@ -62,12 +62,25 @@
         :label="$i18n('events.form.multiDay')"
       />
 
+      <!-- What is already on those days: a warning, never a block -->
+      <v-alert
+        v-if="sameDayEvents.length > 0"
+        class="mb-2"
+        density="compact"
+        type="info"
+        variant="tonal"
+      >
+        {{ $i18n('events.form.sameDay', sameDayEvents.length) }}
+        <div v-for="other in sameDayEvents" :key="other.id" class="text-body-small">
+          {{ eventTitle(other, $i18n) }} · {{ formatEventDates(other, locale) }}
+        </div>
+      </v-alert>
+
       <component
         :is="typeForm"
         v-if="typeForm"
-        v-model:details="draft.details"
-        v-model:options="draft.options"
         class="mt-2"
+        :draft="draft"
       />
 
       <v-alert
@@ -100,6 +113,7 @@
   import { EVENT_TYPES, eventTitle } from '@/config/eventTypes'
   import { EventDTO } from '@/dto/EventDTO'
   import { useAuthStore } from '@/stores/auth'
+  import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, toDate, toDateTimeInput } from '@/utils/eventDates'
   import { typeComponent } from './eventTypeComponents'
 
@@ -113,6 +127,7 @@
   const bananaI18n = useI18n()
   const locale = computed(() => bananaI18n.locale)
   const authStore = useAuthStore()
+  const firebaseStore = useFirebaseDataStore()
   const actions = useEventActions()
 
   const typeOptions = computed(() => Object.keys(EVENT_TYPES)
@@ -157,6 +172,30 @@
     multiDay: props.event?.isMultiDay ?? false,
     details: draftDetails(props.event?.details ?? {}),
     options: props.event?.attendanceOptions.map(({ id, label }) => ({ id, label })) ?? [],
+    description: props.event?.description ?? '',
+    location: props.event?.location ?? '',
+    audience: { type: props.event?.audience.type ?? 'all', ids: [...props.event?.audience.ids ?? []] },
+    // Sign-ups stay on the event; the form shows only how many each need has
+    needs: props.event?.needsList.map(need => ({
+      id: need.id,
+      label: need.label,
+      quantity: need.quantity,
+      startTime: need.startTime ?? '',
+      endTime: need.endTime ?? '',
+      signedUp: need.filled,
+    })) ?? [],
+  })
+
+  // Other events on any of the chosen days, cancelled ones aside
+  const sameDayEvents = computed(() => {
+    if (!draft.startDate) {
+      return []
+    }
+    const endDate = draft.multiDay && draft.endDate ? draft.endDate : draft.startDate
+    return firebaseStore.eventsDTO.filter(other => other.id !== props.event?.id
+      && !other.isCancelled
+      && other.startDate <= endDate
+      && other.endDate >= draft.startDate)
   })
 
   watch(() => draft.startDate, startDate => {
@@ -179,19 +218,42 @@
       registration.closesAt = registration.closesAt ? new Date(registration.closesAt) : null
     }
 
+    const type = EVENT_TYPES[draft.type] ?? {}
+    // The draft gives every event the pedagogical day's daycare fields, for its form; other types drop them
+    if (draft.type !== 'pedagogicalDay' && !props.event?.details.daycare) {
+      delete details.daycare
+    }
+
     const existingOptions = props.event?.attendance.options ?? {}
     const options = Object.fromEntries(draft.options
       .filter(option => option.label.trim())
       .map((option, index) => [option.id, { ...existingOptions[option.id], label: option.label.trim(), order: index + 1 }]))
+
+    // Each need keeps its sign-ups and anything this version doesn't know
+    const existingNeeds = props.event?.needs ?? {}
+    const needs = Object.fromEntries(draft.needs.map(({ id, label, quantity, startTime, endTime }, index) => [id, {
+      ...existingNeeds[id],
+      kind: existingNeeds[id]?.kind ?? 'people',
+      label: label.trim(),
+      quantity: Number(quantity),
+      startTime: startTime || '',
+      endTime: endTime || '',
+      order: index + 1,
+      commitments: existingNeeds[id]?.commitments ?? {},
+    }]))
 
     const fields = {
       title: draft.title,
       startDate: draft.startDate,
       endDate: draft.multiDay && draft.endDate ? draft.endDate : draft.startDate,
       // A type without a form section keeps its details as they are
-      ...usesTypeForm && {
-        details,
-        attendance: { ...props.event?.attendance, options },
+      ...usesTypeForm && { details },
+      ...type.attendance && { attendance: { ...props.event?.attendance, options } },
+      ...type.audience && {
+        description: draft.description,
+        location: draft.location,
+        audience: { ...props.event?.audience, type: draft.audience.type, ids: draft.audience.type === 'all' ? [] : draft.audience.ids },
+        needs,
       },
     }
     return props.event ? props.event.withUpdates(fields) : new EventDTO({ type: draft.type, ...fields })

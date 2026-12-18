@@ -11,6 +11,7 @@ import { isDateString, schoolYearOfDate } from '@/utils/eventDates'
 export const EVENT_STATUSES = ['published', 'cancelled']
 export const AUDIENCE_TYPES = ['all', 'level', 'class']
 export const NOT_GOING = 'notGoing'
+export const NEED_KINDS = ['people']
 export const SCHEMA_VERSION = 1
 
 // Fields the history and the repository set, not the event's content
@@ -55,7 +56,18 @@ export class EventDTO {
       ids: Array.isArray(audience.ids) ? audience.ids : [],
     }
     this.status = EVENT_STATUSES.includes(fields.status) ? fields.status : 'published'
-    this.needs = isPlainObject(fields.needs) ? fields.needs : {}
+    // Needs keyed by id; each commitment keyed by who made it, so two sign-ups never overwrite each other.
+    // A kind this version doesn't know is kept as it is
+    const needs = isPlainObject(fields.needs) ? fields.needs : {}
+    this.needs = Object.fromEntries(Object.entries(needs)
+      .filter(([, need]) => isPlainObject(need))
+      .map(([needId, need]) => [needId, {
+        ...need,
+        kind: need.kind ?? 'people',
+        label: trimmed(need.label),
+        quantity: Number.isInteger(need.quantity) && need.quantity > 0 ? need.quantity : 1,
+        commitments: isPlainObject(need.commitments) ? need.commitments : {},
+      }]))
 
     const attendance = isPlainObject(fields.attendance) ? fields.attendance : {}
     this.attendance = {
@@ -118,6 +130,26 @@ export class EventDTO {
     return Object.keys(this.attendance.options).length > 0
   }
 
+  // Needs in their order: [{ id, kind, label, quantity, startTime, endTime, commitments, filled }]
+  get needsList () {
+    return Object.entries(this.needs)
+      .map(([id, need]) => ({
+        ...need,
+        id,
+        filled: Object.values(need.commitments).reduce((sum, commitment) => sum + (commitment?.quantity ?? 1), 0),
+      }))
+      .toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  }
+
+  get hasNeeds () {
+    return Object.keys(this.needs).length > 0
+  }
+
+  // Needs the person (parent id, or account for users with no parent record) signed up for
+  committedNeeds (whoKey) {
+    return whoKey ? this.needsList.filter(need => need.commitments[whoKey]) : []
+  }
+
   // A child's answer: an option id, NOT_GOING, or null
   responseOf (studentId) {
     return this.attendance.responses[studentId]?.option ?? null
@@ -141,6 +173,12 @@ export class EventDTO {
       errors.push('events.error.startDate')
     } else if (!isDateString(this.endDate) || this.endDate < this.startDate) {
       errors.push('events.error.endDate')
+    }
+    if (this.audience.type !== 'all' && this.audience.ids.length === 0) {
+      errors.push('events.error.audience')
+    }
+    if (this.needsList.some(need => need.startTime && need.endTime && need.endTime <= need.startTime)) {
+      errors.push('events.error.needTimes')
     }
     errors.push(...this.detailsErrors)
     return errors

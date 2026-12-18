@@ -28,7 +28,7 @@ export function useEventActions () {
     }
   }
 
-  // Whose ✕ it is: the parent record, or the account for users who have none
+  // Who "me" is on an event (✕ and sign-ups): the parent record, or the account for users who have none
   const dismissKey = computed(() => firebaseStore.currentParent?.id ?? authStore.user?.uid ?? null)
 
   // The signed-in parent's children, youngest grade first
@@ -66,6 +66,17 @@ export function useEventActions () {
     },
     async setResponse (event, studentId, option) {
       await repository.setResponse(event.id, studentId, option, actor())
+      await refresh()
+    },
+    // Signs the signed-in user up for a need, or withdraws them; never anyone else
+    async volunteer (event, needId) {
+      const me = actor()
+      const who = { type: firebaseStore.currentParent ? 'parent' : 'user', id: dismissKey.value, name: me.name }
+      await repository.setCommitment(event.id, needId, dismissKey.value, { who, quantity: 1, addedBy: me, at: new Date() }, me)
+      await refresh()
+    },
+    async withdraw (event, needId) {
+      await repository.setCommitment(event.id, needId, dismissKey.value, null, actor())
       await refresh()
     },
     async dismiss (event, itemKey) {

@@ -114,3 +114,84 @@ describe('fieldLabel', () => {
     expect(fieldLabel('bakeSale', ['details', 'tables'])).toBeNull()
   })
 })
+
+describe('home items of a class activity', () => {
+  const family = [{ id: 'stu_1', fullName: 'Alice Belo', level: 3, className: 'C' }]
+
+  function classActivity (fields = {}) {
+    return new EventDTO({
+      id: 'ca',
+      type: 'classActivity',
+      startDate: '2027-03-10',
+      audience: { type: 'class', ids: ['C'] },
+      createdBy: { uid: 'uid_creator' },
+      needs: { n1: { kind: 'people', label: 'Accompagner au musée', quantity: 2, order: 1, commitments: {} } },
+      ...fields,
+    })
+  }
+
+  function itemsFor (event, { parentId = 'parent_1', uid = 'uid_1', kids = family, now = '2027-03-01T10:00:00' } = {}) {
+    return collectHomeItems([event], { parentId, uid, children: kids, now: new Date(now), today: now.slice(0, 10) })
+      .map(item => `${item.key}:${item.priority}`)
+  }
+
+  const signedUp = who => ({ who: { type: 'parent', id: who, name: who }, quantity: 1 })
+
+  test('help wanted for families in the audience, weeks ahead', () => {
+    expect(itemsFor(classActivity(), { now: '2027-01-20T10:00:00' })).toEqual(['helpWanted:action'])
+  })
+
+  test('nothing for families outside the audience', () => {
+    const otherClass = [{ id: 'stu_9', level: 3, className: 'D' }]
+    expect(itemsFor(classActivity(), { kids: otherClass })).toEqual([])
+    const byLevel = classActivity({ audience: { type: 'level', ids: [3] } })
+    expect(itemsFor(byLevel, { kids: otherClass })).toEqual(['helpWanted:action'])
+  })
+
+  test('once the needs are filled, the others see the activity only in the coming days', () => {
+    const full = classActivity({
+      needs: { n1: { quantity: 2, commitments: { p2: signedUp('p2'), p3: signedUp('p3') } } },
+    })
+    expect(itemsFor(full, { now: '2027-01-20T10:00:00' })).toEqual([])
+    expect(itemsFor(full)).toEqual(['event:info'])
+  })
+
+  test('a volunteer sees their sign-up, even once the event is cancelled', () => {
+    const needs = { n1: { quantity: 2, commitments: { parent_1: signedUp('parent_1') } } }
+    expect(itemsFor(classActivity({ needs }))).toEqual(['volunteering:info'])
+    expect(itemsFor(classActivity({ needs, status: 'cancelled' }))).toEqual(['volunteering:info'])
+    expect(itemsFor(classActivity({ status: 'cancelled' }))).toEqual([])
+  })
+
+  test('its creator sees how the needs stand, wherever their children are', () => {
+    expect(itemsFor(classActivity(), { uid: 'uid_creator', kids: [] })).toEqual(['myRequest:info'])
+  })
+
+  test('nothing once the day has passed', () => {
+    expect(itemsFor(classActivity(), { now: '2027-03-11T10:00:00' })).toEqual([])
+  })
+})
+
+describe('needs', () => {
+  test('counts commitments and keeps what it does not know', () => {
+    const event = new EventDTO({
+      type: 'classActivity',
+      startDate: '2027-03-10',
+      needs: {
+        n2: { label: 'Retour', quantity: 1, order: 2 },
+        n1: { label: 'Aller', quantity: 2, order: 1, commitments: { a: { quantity: 1 }, b: {} }, future: 'kept' },
+      },
+    })
+    expect(event.needsList.map(need => [need.id, need.filled, need.quantity])).toEqual([['n1', 2, 2], ['n2', 0, 1]])
+    expect(event.toFirestore().needs.n1.future).toBe('kept')
+    expect(event.committedNeeds('a').map(need => need.id)).toEqual(['n1'])
+  })
+
+  test('a class or grade audience needs at least one; times must be in order', () => {
+    const errorsOf = fields => new EventDTO({ type: 'classActivity', startDate: '2027-03-10', ...fields }).getValidationErrors()
+    expect(errorsOf({ audience: { type: 'class', ids: [] } })).toEqual(['events.error.audience'])
+    expect(errorsOf({ details: { startTime: '11:00', endTime: '09:00' } })).toEqual(['events.error.times'])
+    expect(errorsOf({ needs: { n1: { startTime: '11:00', endTime: '10:00' } } })).toEqual(['events.error.needTimes'])
+    expect(errorsOf({})).toEqual([])
+  })
+})

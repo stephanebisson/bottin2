@@ -75,6 +75,25 @@ export function formatTime (date, locale = 'fr') {
   }).format(date)
 }
 
+// A time of day ("09:30") as the locale writes it: "9 h 30"
+export function formatClockTime (time, locale = 'fr') {
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', {
+    hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+  }).format(new Date(`1970-01-01T${time}:00Z`))
+}
+
+// "9 h à 11 h 30", or "9 h" with no end; '' with no start
+export function formatTimeRange (startTime, endTime, locale = 'fr') {
+  if (!startTime) {
+    return ''
+  }
+  const start = formatClockTime(startTime, locale)
+  if (!endTime) {
+    return start
+  }
+  return `${start} ${locale === 'fr' ? 'à' : 'to'} ${formatClockTime(endTime, locale)}`
+}
+
 /**
  * When a deadline falls, relative to now, for the i18n key `events.closes.<when>`:
  * { when: 'hours', value: 5 } | { when: 'today' | 'tomorrow', value: time } | { when: 'date', value: date, time }

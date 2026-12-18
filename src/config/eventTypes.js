@@ -31,6 +31,8 @@ export const BASE_FIELD_LABELS = {
   'endDate': 'events.field.endDate',
   'status': 'events.field.status',
   'audience': 'events.field.audience',
+  'location': 'events.field.location',
+  'needs': 'events.field.needs',
   'attendance.options': 'events.field.attendanceOptions',
   'attendance.responses': 'events.field.attendanceResponses',
   'dismissed': 'events.field.dismissed',
@@ -159,6 +161,76 @@ export const EVENT_TYPES = {
     homeItems: (event, ctx) => [noSchoolItem(event, ctx)],
     fieldLabels: {},
   },
+  // Any parent creates one; its audience decides whose home card it reaches
+  classActivity: {
+    needs: true,
+    audience: true,
+    // Its volunteers still see it once cancelled
+    homeItemsWhenCancelled: true,
+    validateDetails: validateClassActivity,
+    homeItems: classActivityItems,
+    fieldLabels: {
+      'details.startTime': 'events.field.time',
+      'details.endTime': 'events.field.time',
+    },
+  },
+}
+
+// Optional start and end times of the day: "09:00"
+function validateClassActivity (details = {}) {
+  const errors = []
+  const time = value => (/^\d{2}:\d{2}$/.test(value ?? '') ? value : '')
+  const startTime = time(details.startTime)
+  const endTime = time(details.endTime)
+  if (startTime && endTime && endTime <= startTime) {
+    errors.push('events.error.times')
+  }
+  return { details: { ...details, startTime, endTime }, errors }
+}
+
+// Whether the event is for one of these children: the whole school, their grade, or their class
+export function isForChildren (event, children) {
+  const { type, ids } = event.audience
+  if (type === 'level') {
+    return children.some(child => ids.includes(child.level))
+  }
+  if (type === 'class') {
+    return children.some(child => ids.includes(child.className))
+  }
+  return true
+}
+
+/**
+ * A class activity on one parent's card, one item at most:
+ * - their own sign-up ("Vous participez"), kept when the event is cancelled
+ * - for its creator, how the needs stand
+ * - for families in its audience, help wanted while a need has room
+ * - otherwise, for families in its audience, the activity itself in the coming days
+ */
+function classActivityItems (event, { parentId, uid, children, today }) {
+  if (event.endDate < today) {
+    return []
+  }
+  const item = (key, priority, role) => ({ key, priority, due: event.startDate, kind: 'classActivity', props: { role } })
+  if (event.committedNeeds(parentId).length > 0) {
+    return [item('volunteering', 'info', 'volunteer')]
+  }
+  if (event.isCancelled) {
+    return []
+  }
+  if (uid && event.createdBy?.uid === uid && event.hasNeeds) {
+    return [item('myRequest', 'info', 'creator')]
+  }
+  if (!isForChildren(event, children)) {
+    return []
+  }
+  if (event.needsList.some(need => need.filled < need.quantity)) {
+    return [item('helpWanted', 'action', 'helpWanted')]
+  }
+  if (daysBetween(today, event.startDate) <= HOME_DAYS_AHEAD) {
+    return [item('event', 'info', 'info')]
+  }
+  return []
 }
 
 export function getEventType (type) {
@@ -199,16 +271,16 @@ function dueMillis (due) {
 /**
  * Every item of the "À venir" card for one parent, most urgent first, then by due date.
  * @param {EventDTO[]} events
- * @param {object} ctx - { parentId, children: [{ id, fullName }], now: Date, today: 'YYYY-MM-DD' }
+ * @param {object} ctx - { parentId, uid, children: [{ id, fullName, level, className }], now: Date, today: 'YYYY-MM-DD' }
  * @returns {Array<{ key, priority, due, kind, props?, event }>}
  */
 export function collectHomeItems (events, ctx) {
   const items = []
   for (const event of events) {
-    if (event.status === 'cancelled') {
+    const type = getEventType(event.type)
+    if (event.isCancelled && !type?.homeItemsWhenCancelled) {
       continue
     }
-    const type = getEventType(event.type)
     const eventItems = type?.homeItems ? type.homeItems(event, ctx) : [genericItem(event, ctx)]
     for (const item of eventItems) {
       if (item && !event.isDismissed(ctx.parentId, item.key)) {

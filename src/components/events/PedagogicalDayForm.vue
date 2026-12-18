@@ -104,12 +104,13 @@
 </template>
 
 <script setup>
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
   import { DAYCARE_STATUSES } from '@/config/eventTypes'
 
-  // The form's draft: details with dates as datetime-local text, options as [{ id, label }]
-  const details = defineModel('details', { type: Object, required: true })
-  const options = defineModel('options', { type: Array, required: true })
+  // The dialog's draft, edited in place: details with dates as datetime-local text, options as [{ id, label }]
+  const draft = defineModel('draft', { type: Object, required: true })
+  const details = computed(() => draft.value.details)
+  const options = computed(() => draft.value.options)
 
   // Sign-up opens at the start of its day and closes at the end of its day unless the admin says otherwise
   const BOUNDS = [

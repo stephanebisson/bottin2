@@ -55,11 +55,13 @@
   import { useEventActions } from '@/composables/useEventActions'
   import { ENTITY_STYLES } from '@/config/entities'
   import { collectHomeItems } from '@/config/eventTypes'
+  import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { schoolDate } from '@/utils/eventDates'
   import { homeItemComponent } from './eventTypeComponents'
 
   const firebaseStore = useFirebaseDataStore()
+  const authStore = useAuthStore()
   const actions = useEventActions()
   const router = useRouter()
 
@@ -68,6 +70,7 @@
     const now = new Date()
     return collectHomeItems(firebaseStore.eventsDTO, {
       parentId: actions.dismissKey.value,
+      uid: authStore.user?.uid ?? null,
       children: actions.myChildren.value,
       now,
       today: schoolDate(now),
