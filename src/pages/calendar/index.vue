@@ -49,6 +49,7 @@
         <div class="d-flex align-center px-2 py-1">
           <v-btn
             :aria-label="$i18n('events.previousMonth')"
+            :disabled="shownMonth <= year.first.slice(0, 7)"
             icon="mdi-chevron-left"
             size="small"
             variant="text"
@@ -57,6 +58,7 @@
 
           <v-btn
             :aria-label="$i18n('events.nextMonth')"
+            :disabled="shownMonth >= year.last.slice(0, 7)"
             icon="mdi-chevron-right"
             size="small"
             variant="text"
@@ -159,6 +161,7 @@
   import { EVENT_TYPES, eventTitle, getEventType } from '@/config/eventTypes'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
+  import { schoolYearRange } from '@/utils/schoolYear'
 
   const $i18n = useTranslate()
   const bananaI18n = useI18n()
@@ -235,6 +238,13 @@
 
   const calendar = useTemplateRef('calendar')
   const calendarDay = ref(today)
+
+  // The month stays within the current school year, the only one the calendar holds
+  const year = schoolYearRange()
+  const shownMonth = computed(() => {
+    const day = calendarDay.value
+    return (typeof day === 'string' ? day : new Intl.DateTimeFormat('en-CA').format(day)).slice(0, 7)
+  })
 
   // Each type its colour, so weekly library slots don't drown out the rest; cancelled ones grey
   function eventColor (event) {

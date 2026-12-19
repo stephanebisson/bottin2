@@ -6,6 +6,18 @@ export function getCurrentSchoolYear () {
   return month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`
 }
 
+// The first and last day of a school year, as YYYY-MM-DD: July 1 to June 30
+export function schoolYearRange (schoolYear = getCurrentSchoolYear()) {
+  const startYear = Number.parseInt(schoolYear.split('-', 1)[0])
+  return { first: `${startYear}-07-01`, last: `${startYear + 1}-06-30` }
+}
+
+// Whether every event lies within the current school year: the calendar holds only that year
+export function inCurrentSchoolYear (events) {
+  const { first, last } = schoolYearRange()
+  return events.every(event => event.startDate >= first && event.endDate <= last)
+}
+
 // True if a Firestore Timestamp, Date or date string falls in the current school year
 export function isInCurrentSchoolYear (value) {
   if (!value) {

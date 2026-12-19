@@ -7,6 +7,8 @@
         class="date"
         density="compact"
         :label="$i18n('events.form.date')"
+        :max="year.last"
+        :min="year.first"
         type="date"
         variant="outlined"
       />
@@ -105,6 +107,10 @@
   import { reactive, ref } from 'vue'
   import { activityEvent } from '@/utils/activityEvents'
   import { nextWeekday, schoolDate } from '@/utils/eventDates'
+  import { schoolYearRange } from '@/utils/schoolYear'
+
+  // Dates stay within the current school year, the only one the calendar holds
+  const year = schoolYearRange()
 
   const WEDNESDAY = 3
 

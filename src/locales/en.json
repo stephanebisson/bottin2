@@ -1166,7 +1166,8 @@
       "needTimes": "For each need, the end time must come after the start time.",
       "class": "Pick a class.",
       "seriesDates": "Pick the first and last week.",
-      "workshops": "Name at least one workshop."
+      "workshops": "Name at least one workshop.",
+      "schoolYear": "Dates must fall within the current school year, July 1 to June 30."
     },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",

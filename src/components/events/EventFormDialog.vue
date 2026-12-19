@@ -42,6 +42,8 @@
             class="date"
             density="compact"
             :label="draft.multiDay ? $i18n('events.form.startDate') : $i18n('events.form.date')"
+            :max="year.last"
+            :min="year.first"
             type="date"
             variant="outlined"
           />
@@ -52,7 +54,8 @@
             class="date"
             density="compact"
             :label="$i18n('events.form.endDate')"
-            :min="draft.startDate"
+            :max="year.last"
+            :min="draft.startDate || year.first"
             type="date"
             variant="outlined"
           />
@@ -119,6 +122,7 @@
   import { EventDTO } from '@/dto/EventDTO'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, toDate, toDateTimeInput } from '@/utils/eventDates'
+  import { inCurrentSchoolYear, schoolYearRange } from '@/utils/schoolYear'
   import { typeComponent } from './eventTypeComponents'
 
   const props = defineProps({
@@ -210,6 +214,8 @@
   const typeForm = computed(() => typeComponent(draft.type, 'form'))
   const createForm = computed(() => (props.event ? null : typeComponent(draft.type, 'create')))
   const createFormRef = useTemplateRef('createFormRef')
+  // Events belong to the current school year, the only one the calendar holds
+  const year = schoolYearRange()
 
   const errors = ref([])
   const saving = ref(false)
@@ -267,7 +273,11 @@
   // The events of a creation form, all valid or none created
   async function saveMany () {
     const { events, errors: formErrors } = createFormRef.value.build()
-    errors.value = [...new Set([...formErrors, ...events.flatMap(event => event.getValidationErrors())])]
+    errors.value = [...new Set([
+      ...formErrors,
+      ...events.flatMap(event => event.getValidationErrors()),
+      ...(inCurrentSchoolYear(events) ? [] : ['events.error.schoolYear']),
+    ])]
     if (errors.value.length > 0) {
       return
     }
@@ -287,7 +297,7 @@
       return saveMany()
     }
     const event = buildEvent()
-    errors.value = event.getValidationErrors()
+    errors.value = [...event.getValidationErrors(), ...(event.startDate && !inCurrentSchoolYear([event]) ? ['events.error.schoolYear'] : [])]
     if (errors.value.length > 0) {
       return
     }

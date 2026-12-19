@@ -10,6 +10,8 @@
         class="date"
         density="compact"
         :label="$i18n('events.series.firstDate')"
+        :max="year.last"
+        :min="year.first"
         type="date"
         variant="outlined"
       />
@@ -19,6 +21,7 @@
         class="date"
         density="compact"
         :label="$i18n('events.series.lastDate')"
+        :max="year.last"
         :min="form.firstDate"
         type="date"
         variant="outlined"
@@ -81,6 +84,10 @@
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { activityEvent, isNoSchoolDay } from '@/utils/activityEvents'
   import { weeklyDates } from '@/utils/eventDates'
+  import { schoolYearRange } from '@/utils/schoolYear'
+
+  // Dates stay within the current school year, the only one the calendar holds
+  const year = schoolYearRange()
 
   const $i18n = useTranslate()
   const bananaI18n = useI18n()

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { addDays, daysBetween, describeDeadline, formatEventDates, isDateString, nextWeekday, schoolYearOfDate, weeklyDates } from './eventDates.js'
+import { schoolYearRange } from './schoolYear.js'
 
 describe('eventDates', () => {
   test('isDateString', () => {
@@ -54,5 +55,11 @@ describe('weekly series', () => {
     expect(dates).toEqual(['2027-01-05', '2027-01-12', '2027-01-26', '2027-02-02'])
     expect(skipped).toEqual(['2027-01-19'])
     expect(weeklyDates('', '2027-02-02').dates).toEqual([])
+  })
+})
+
+describe('school year bounds', () => {
+  test('a school year runs July 1 to June 30', () => {
+    expect(schoolYearRange('2026-2027')).toEqual({ first: '2026-07-01', last: '2027-06-30' })
   })
 })

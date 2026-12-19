@@ -1173,7 +1173,8 @@
       "needTimes": "Pour chaque besoin, l'heure de fin doit suivre l'heure de début.",
       "class": "Choisissez une classe.",
       "seriesDates": "Choisissez la première et la dernière semaine.",
-      "workshops": "Nommez au moins un atelier."
+      "workshops": "Nommez au moins un atelier.",
+      "schoolYear": "Les dates doivent être dans l'année scolaire en cours, du 1er juillet au 30 juin."
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
