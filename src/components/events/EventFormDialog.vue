@@ -33,6 +33,7 @@
       <template v-else>
         <v-text-field
           v-model="draft.title"
+          autocomplete="bottin-event"
           class="mb-2"
           density="compact"
           :hint="$i18n('events.form.titleHint')"

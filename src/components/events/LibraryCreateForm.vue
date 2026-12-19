@@ -61,6 +61,7 @@
 
       <v-text-field
         v-model="form.needLabel"
+        autocomplete="bottin-event"
         class="flex-grow-1"
         density="compact"
         :label="$i18n('events.needs.label')"

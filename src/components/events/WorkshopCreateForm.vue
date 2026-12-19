@@ -43,6 +43,7 @@
       <div class="d-flex align-center ga-2">
         <v-text-field
           v-model="workshop.name"
+          autocomplete="bottin-event"
           :autofocus="workshop.id === addedId"
           class="flex-grow-1"
           density="compact"
@@ -62,6 +63,7 @@
 
       <v-text-field
         v-model="workshop.location"
+        autocomplete="bottin-event"
         class="mt-2"
         density="compact"
         hide-details
@@ -83,6 +85,7 @@
 
         <v-text-field
           v-model="workshop.needLabel"
+          autocomplete="bottin-event"
           class="flex-grow-1"
           density="compact"
           hide-details

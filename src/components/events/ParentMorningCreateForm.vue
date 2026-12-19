@@ -72,6 +72,7 @@
     <v-textarea
       v-model="form.description"
       auto-grow
+      autocomplete="bottin-event"
       density="compact"
       :hint="$i18n('events.parentMorning.descriptionHint')"
       :label="$i18n('events.field.description')"

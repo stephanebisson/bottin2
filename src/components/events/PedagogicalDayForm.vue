@@ -41,6 +41,7 @@
 
       <v-text-field
         v-model="details.daycare.registration.url"
+        autocomplete="bottin-event"
         class="mb-2"
         density="compact"
         :label="$i18n('events.registration.url')"
@@ -52,6 +53,7 @@
       <!-- Theme and activities are the daycare's, so only an open daycare has them -->
       <v-text-field
         v-model="details.theme"
+        autocomplete="bottin-event"
         class="mb-2"
         density="compact"
         :label="$i18n('events.field.theme')"
@@ -61,6 +63,7 @@
       <v-textarea
         v-model="details.activities"
         auto-grow
+        autocomplete="bottin-event"
         class="mb-2"
         density="compact"
         :label="$i18n('events.field.activities')"
@@ -74,6 +77,7 @@
       <div v-for="(option, index) in options" :key="option.id" class="d-flex align-center ga-1 mb-2">
         <v-text-field
           v-model="option.label"
+          autocomplete="bottin-event"
           :autofocus="option.id === addedId"
           density="compact"
           hide-details

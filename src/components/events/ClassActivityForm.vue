@@ -22,6 +22,7 @@
 
     <v-text-field
       v-model="draft.location"
+      autocomplete="bottin-event"
       class="mb-2"
       density="compact"
       hide-details
@@ -32,6 +33,7 @@
     <v-textarea
       v-model="draft.description"
       auto-grow
+      autocomplete="bottin-event"
       class="mt-2 mb-2"
       density="compact"
       hide-details
@@ -91,6 +93,7 @@
 
         <v-text-field
           v-model="need.label"
+          autocomplete="bottin-event"
           :autofocus="need.id === addedId"
           class="flex-grow-1 label"
           density="compact"
