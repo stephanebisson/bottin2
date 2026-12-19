@@ -22,7 +22,13 @@
       />
 
       <!-- Types created several at a time have their own form -->
-      <component :is="createForm" v-if="createForm" :key="draft.type" ref="createFormRef" />
+      <component
+        :is="createForm"
+        v-if="createForm"
+        :key="draft.type"
+        ref="createFormRef"
+        :date="draft.startDate"
+      />
 
       <template v-else>
         <v-text-field
@@ -128,6 +134,8 @@
   const props = defineProps({
     // The event to edit; none to create one
     event: { type: Object, default: null },
+    // A new event's date, from the day clicked on the calendar
+    date: { type: String, default: '' },
   })
   const emit = defineEmits(['saved', 'close'])
 
@@ -174,7 +182,7 @@
     type: props.event?.type ?? typeOptions.value[0]?.value,
     title: props.event?.title ?? '',
     // A new event has no date until one is picked, so it never lands on today by mistake
-    startDate: props.event?.startDate ?? '',
+    startDate: props.event?.startDate ?? props.date,
     endDate: props.event?.endDate ?? '',
     multiDay: props.event?.isMultiDay ?? false,
     details: draftDetails(props.event?.details ?? {}),

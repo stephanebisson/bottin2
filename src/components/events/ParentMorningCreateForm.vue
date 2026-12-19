@@ -87,6 +87,11 @@
   import { activityEvent } from '@/utils/activityEvents'
   import { schoolYearRange } from '@/utils/schoolYear'
 
+  const props = defineProps({
+    // The first date, from the day clicked on the calendar
+    date: { type: String, default: '' },
+  })
+
   // Dates stay within the current school year, the only one the calendar holds
   const year = schoolYearRange()
 
@@ -94,7 +99,7 @@
 
   const form = reactive({
     classLetter: null,
-    dates: [newDate()],
+    dates: [{ ...newDate(), date: props.date }],
     startTime: '08:15',
     endTime: '10:30',
     quantity: 2,

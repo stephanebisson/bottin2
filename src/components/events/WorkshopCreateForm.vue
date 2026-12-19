@@ -109,6 +109,11 @@
   import { nextWeekday, schoolDate } from '@/utils/eventDates'
   import { schoolYearRange } from '@/utils/schoolYear'
 
+  const props = defineProps({
+    // The first date, from the day clicked on the calendar
+    date: { type: String, default: '' },
+  })
+
   // Dates stay within the current school year, the only one the calendar holds
   const year = schoolYearRange()
 
@@ -118,7 +123,7 @@
   const newWorkshop = () => ({ id: `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, name: '', location: '', quantity: 1, needLabel: '' })
 
   const form = reactive({
-    date: nextWeekday(schoolDate(), WEDNESDAY),
+    date: props.date || nextWeekday(schoolDate(), WEDNESDAY),
     startTime: '13:30',
     endTime: '14:30',
     workshops: [newWorkshop()],

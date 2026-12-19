@@ -9,7 +9,7 @@
         color="primary"
         prepend-icon="mdi-plus"
         variant="flat"
-        @click="formOpen = true"
+        @click="add"
       >
         {{ $i18n('events.add') }}
       </v-btn>
@@ -75,12 +75,14 @@
           ref="calendar"
           v-model="calendarDay"
           class="month"
+          :class="{ 'can-add': canAdd }"
           event-name="title"
           :events="calendarEvents"
           :locale="locale"
           :show-month-on-first="false"
           type="month"
           :weekdays="[1, 2, 3, 4, 5, 6, 0]"
+          @click:day="addOn"
           @click:event="(_, { event }) => openEvent(event.eventId)"
         />
       </v-card>
@@ -145,7 +147,7 @@
     </template>
 
     <v-dialog v-model="formOpen" max-width="600" persistent scrollable>
-      <EventFormDialog v-if="formOpen" @close="formOpen = false" @saved="onSaved" />
+      <EventFormDialog v-if="formOpen" :date="newDate" @close="formOpen = false" @saved="onSaved" />
     </v-dialog>
   </v-container>
 </template>
@@ -185,6 +187,23 @@
   // Anyone can add events of the open types; admins also add the admin-only ones
   const canAdd = computed(() => Object.keys(EVENT_TYPES).some(type => actions.canCreateType(type)))
   const formOpen = ref(false)
+  // The date of a new event: the day clicked, or none from the Ajouter button
+  const newDate = ref('')
+
+  function add () {
+    newDate.value = ''
+    formOpen.value = true
+  }
+
+  // A click on an empty part of a day adds an event that day; a click on an event opens it
+  function addOn (nativeEvent, day) {
+    if (!canAdd.value || nativeEvent?.target?.closest?.('.v-event')
+      || day.date < year.first || day.date > year.last) {
+      return
+    }
+    newDate.value = day.date
+    formOpen.value = true
+  }
 
   function onSaved (id) {
     formOpen.value = false
@@ -272,6 +291,14 @@
 }
 
 /* Every day has the same height, whatever its events: room for the date and three events, the rest cut off */
+.month.can-add :deep(.v-calendar-weekly__day) {
+  cursor: pointer;
+}
+
+.month.can-add :deep(.v-calendar-weekly__day:hover) {
+  background: rgba(var(--v-theme-primary), 0.05);
+}
+
 .month :deep(.v-calendar-weekly__week) {
   flex: none;
   height: 100px;
