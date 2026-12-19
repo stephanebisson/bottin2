@@ -84,7 +84,12 @@
           :weekdays="[1, 2, 3, 4, 5, 6, 0]"
           @click:day="addOn"
           @click:event="(_, { event }) => openEvent(event.eventId)"
-        />
+        >
+          <!-- Summer: before the first day of school and after the last -->
+          <template #day="{ date }">
+            <div v-if="isSummer(date)" class="summer" />
+          </template>
+        </v-calendar>
       </v-card>
 
       <!-- Phones, and the list under the month on desktop -->
@@ -160,7 +165,7 @@
   import { typeComponent } from '@/components/events/eventTypeComponents'
   import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
-  import { EVENT_TYPES, eventTitle, getEventType } from '@/config/eventTypes'
+  import { EVENT_TYPES, eventTitle, getEventType, schoolDays } from '@/config/eventTypes'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
   import { schoolYearRange } from '@/utils/schoolYear'
@@ -265,6 +270,13 @@
     return (typeof day === 'string' ? day : new Intl.DateTimeFormat('en-CA').format(day)).slice(0, 7)
   })
 
+  // Summer days, shaded, once admins have set the first and last day of school
+  const firstAndLast = computed(() => schoolDays(firebaseStore.eventsDTO))
+  function isSummer (date) {
+    const { first, last } = firstAndLast.value
+    return (!!first && date < first) || (!!last && date > last)
+  }
+
   // Each type its colour, so weekly library slots don't drown out the rest; cancelled ones grey
   function eventColor (event) {
     if (event.isCancelled) {
@@ -291,6 +303,17 @@
 }
 
 /* Every day has the same height, whatever its events: room for the date and three events, the rest cut off */
+.month :deep(.v-calendar-weekly__day) {
+  position: relative;
+}
+
+.summer {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--v-theme-on-surface), 0.05);
+  pointer-events: none;
+}
+
 .month.can-add :deep(.v-calendar-weekly__day) {
   cursor: pointer;
 }

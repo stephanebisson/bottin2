@@ -161,6 +161,9 @@ export const EVENT_TYPES = {
     homeItems: (event, ctx) => [noSchoolItem(event, ctx)],
     fieldLabels: {},
   },
+  // The first and last day of school: one each a year, set by admins, for everyone
+  firstDay: schoolDayType(),
+  lastDay: schoolDayType(),
   // Each class's weekly slot, created as a series by the library committee, which fills it itself;
   // families see their own children's classes
   library: activityType({ color: 'teal', helpWanted: false, committee: 'Bibliothèque', audienceOnly: true }),
@@ -170,6 +173,26 @@ export const EVENT_TYPES = {
   parentMorning: activityType({ color: 'pink' }),
   // The catch-all, last in the list: any parent creates one; its audience decides whose home card it reaches
   classActivity: activityType({ color: 'primary', creatorItem: true }),
+}
+
+// The first or last day of school: a single date on everyone's card in the coming days
+function schoolDayType () {
+  return {
+    adminOnly: true,
+    allDay: true,
+    singleDay: true,
+    color: 'indigo',
+    homeItems: (event, { today }) => (event.endDate >= today && daysBetween(today, event.startDate) <= HOME_DAYS_AHEAD
+      ? [{ key: 'schoolDay', priority: 'info', due: event.startDate, kind: 'generic' }]
+      : []),
+    fieldLabels: {},
+  }
+}
+
+// The first and last day of school of the loaded year, when admins have set them
+export function schoolDays (events) {
+  const dayOf = type => events.find(event => event.type === type && !event.isCancelled)?.startDate ?? null
+  return { first: dayOf('firstDay'), last: dayOf('lastDay') }
 }
 
 /**

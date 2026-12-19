@@ -82,9 +82,10 @@
   import { computed, reactive } from 'vue'
   import { useI18n } from 'vue-banana-i18n'
   import { useTranslate } from '@/composables/useTranslate'
+  import { schoolDays } from '@/config/eventTypes'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { activityEvent, isNoSchoolDay } from '@/utils/activityEvents'
-  import { weeklyDates } from '@/utils/eventDates'
+  import { schoolDate, weeklyDates } from '@/utils/eventDates'
   import { schoolYearRange } from '@/utils/schoolYear'
 
   const props = defineProps({
@@ -98,11 +99,13 @@
   const $i18n = useTranslate()
   const bananaI18n = useI18n()
   const firebaseStore = useFirebaseDataStore()
+  const days = schoolDays(firebaseStore.eventsDTO)
 
   const form = reactive({
     classLetter: null,
-    firstDate: props.date,
-    lastDate: '',
+    // The day clicked, else the year's first day of school while still to come; up to its last day
+    firstDate: props.date || (days.first && days.first >= schoolDate() ? days.first : ''),
+    lastDate: days.last ?? '',
     startTime: '',
     endTime: '',
     quantity: 1,

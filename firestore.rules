@@ -53,7 +53,7 @@ service cloud.firestore {
     function isAdmin() {
       return verified() && request.auth.token.get('admin', false) == true;
     }
-    function adminOnlyTypes() { return ['pedagogicalDay', 'holiday']; }
+    function adminOnlyTypes() { return ['pedagogicalDay', 'holiday', 'firstDay', 'lastDay']; }
     // On an admin-only event, non-admins may change only attendance answers and dismissals
     function onlyParentAnswers() {
       return request.resource.data.diff(resource.data).affectedKeys()

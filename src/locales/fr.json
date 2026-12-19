@@ -1083,7 +1083,9 @@
       "classActivity": "Autre activité de classe",
       "library": "Bibliothèque",
       "workshop": "Atelier",
-      "parentMorning": "Matinée parent"
+      "parentMorning": "Matinée parent",
+      "firstDay": "Premier jour d'école",
+      "lastDay": "Dernier jour d'école"
     },
     "field": {
       "title": "Titre",

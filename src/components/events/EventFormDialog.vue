@@ -69,6 +69,7 @@
         </div>
 
         <v-checkbox
+          v-if="!EVENT_TYPES[draft.type]?.singleDay"
           v-model="draft.multiDay"
           class="mb-2"
           density="compact"
@@ -212,6 +213,13 @@
       && !other.isCancelled
       && other.startDate <= endDate
       && other.endDate >= draft.startDate)
+  })
+
+  // The first and last day of school are a single day
+  watch(() => draft.type, type => {
+    if (EVENT_TYPES[type]?.singleDay) {
+      draft.multiDay = false
+    }
   })
 
   watch(() => draft.startDate, startDate => {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { EventDTO, NOT_GOING } from '@/dto/EventDTO'
-import { ADMIN_ONLY_TYPES, collectHomeItems, fieldLabel } from './eventTypes.js'
+import { ADMIN_ONLY_TYPES, collectHomeItems, fieldLabel, schoolDays } from './eventTypes.js'
 
 describe('firestore.rules', () => {
   test('adminOnlyTypes() lists exactly the adminOnly types of the registry', () => {
@@ -207,5 +207,24 @@ describe('needs', () => {
     expect(errorsOf({ details: { startTime: '11:00', endTime: '09:00' } })).toEqual(['events.error.times'])
     expect(errorsOf({ needs: { n1: { startTime: '11:00', endTime: '10:00' } } })).toEqual(['events.error.needTimes'])
     expect(errorsOf({})).toEqual([])
+  })
+})
+
+describe('first and last day of school', () => {
+  const day = (type, startDate, status) => new EventDTO({ id: type, type, startDate, status })
+  const itemsOn = (event, today) => collectHomeItems([event], { parentId: 'p', children: [], now: new Date(`${today}T10:00:00`), today })
+    .map(item => item.key)
+
+  test('on everyone\'s card in the two weeks before, until the day itself', () => {
+    const first = day('firstDay', '2026-08-27')
+    expect(itemsOn(first, '2026-08-10')).toEqual([])
+    expect(itemsOn(first, '2026-08-20')).toEqual(['schoolDay'])
+    expect(itemsOn(first, '2026-08-27')).toEqual(['schoolDay'])
+    expect(itemsOn(first, '2026-08-28')).toEqual([])
+  })
+
+  test('read from the calendar, a cancelled one left out', () => {
+    expect(schoolDays([day('firstDay', '2026-08-27'), day('lastDay', '2027-06-22')])).toEqual({ first: '2026-08-27', last: '2027-06-22' })
+    expect(schoolDays([day('lastDay', '2027-06-22', 'cancelled')])).toEqual({ first: null, last: null })
   })
 })

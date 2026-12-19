@@ -1076,7 +1076,9 @@
       "classActivity": "Other class activity",
       "library": "Library",
       "workshop": "Workshop",
-      "parentMorning": "Parents' morning"
+      "parentMorning": "Parents' morning",
+      "firstDay": "First day of school",
+      "lastDay": "Last day of school"
     },
     "field": {
       "title": "Title",
