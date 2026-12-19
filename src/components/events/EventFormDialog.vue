@@ -1,5 +1,5 @@
 <template>
-  <v-card>
+  <v-card ref="card">
     <v-card-title>
       {{ event ? $i18n('events.form.editTitle') : $i18n('events.form.newTitle') }}
     </v-card-title>
@@ -120,7 +120,7 @@
 </template>
 
 <script setup>
-  import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
   import { useI18n } from 'vue-banana-i18n'
   import { useEventActions } from '@/composables/useEventActions'
   import { useTranslate } from '@/composables/useTranslate'
@@ -277,6 +277,17 @@
     }
     return props.event ? props.event.withUpdates(fields) : new EventDTO({ type: draft.type, ...fields })
   }
+
+  // Esc does what Annuler does, wherever the focus is, except to close an open list (the type menu) or while saving
+  const card = useTemplateRef('card')
+  function cancelOnEscape (keyEvent) {
+    if (keyEvent.key !== 'Escape' || saving.value || card.value?.$el?.querySelector('[aria-expanded="true"]')) {
+      return
+    }
+    emit('close')
+  }
+  onMounted(() => window.addEventListener('keydown', cancelOnEscape))
+  onBeforeUnmount(() => window.removeEventListener('keydown', cancelOnEscape))
 
   // The events of a creation form, all valid or none created
   async function saveMany () {
