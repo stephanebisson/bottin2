@@ -101,7 +101,7 @@
 
 <script setup>
   import { collection, getDocs, query, where } from 'firebase/firestore'
-  import { computed, onMounted, ref, useTemplateRef } from 'vue'
+  import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { useTranslate } from '@/composables/useTranslate'
   import { ENTITY_STYLES } from '@/config/entities'
@@ -144,8 +144,7 @@
         firebaseStore.loadCommitteesDTO(),
         firebaseStore.loadClasses(),
         firebaseStore.loadEventsDTO(),
-        authStore.isAdmin ? loadAdminTodo() : Promise.resolve(),
-        authStore.isAdmin ? loadAccountStatuses() : Promise.resolve(),
+        authStore.isAdmin ? loadAdminData() : Promise.resolve(),
       ])
     } catch (error) {
       console.error('Error during dashboard initialization:', error)
@@ -161,6 +160,13 @@
   const pendingFeedbackCount = ref(null)
   // Online directory account status by parent ID: 'active' | 'unverified' | 'none'
   const accountStatuses = ref(null)
+
+  function loadAdminData () {
+    return Promise.all([loadAdminTodo(), loadAccountStatuses()])
+  }
+
+  // Admin mode switched on from the home page: fill the to-do strip
+  watch(() => authStore.isAdmin, on => on && loadAdminData())
 
   async function loadAdminTodo () {
     try {

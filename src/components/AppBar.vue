@@ -80,6 +80,27 @@
               <v-list-item-title>{{ $i18n('footer.sendFeedback') }}</v-list-item-title>
             </v-list-item>
 
+            <!-- Admin mode: only for accounts with admin access -->
+            <v-list-item
+              v-if="authStore.hasAdminAccess"
+              prepend-icon="mdi-shield-account"
+              @click.stop="toggleAdminMode(!authStore.adminMode)"
+            >
+              <v-list-item-title>{{ $i18n('nav.adminMode') }}</v-list-item-title>
+
+              <template #append>
+                <v-switch
+                  class="ml-4"
+                  color="primary"
+                  density="compact"
+                  hide-details
+                  :model-value="authStore.adminMode"
+                  @click.stop
+                  @update:model-value="toggleAdminMode"
+                />
+              </template>
+            </v-list-item>
+
             <v-divider />
 
             <!-- Logout -->
@@ -166,6 +187,11 @@
     } finally {
       isRefreshing.value = false
     }
+  }
+
+  function toggleAdminMode (on) {
+    authStore.setAdminMode(on)
+    if (!on && route.path.startsWith('/admin')) router.push('/')
   }
 
   async function handleLogout () {

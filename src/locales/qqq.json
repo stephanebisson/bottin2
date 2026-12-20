@@ -31,6 +31,7 @@
     },
     "about": "Navigation menu item. - French: Use sentence case (capitalize first word only)",
     "profile": "Navigation menu item. - French: Use sentence case (capitalize first word only)",
+    "adminMode": "User menu switch for admins: off hides admin features to use the app as a parent sees it. - French: Use sentence case (capitalize first word only)",
     "schoolDirectory": "Navigation menu item. - French: Use sentence case (capitalize first word only)",
     "pleaseLogin": "Navigation menu item. - French: Use sentence case (capitalize first word only)"
   },

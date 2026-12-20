@@ -22,7 +22,11 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false)
   const error = ref(null)
   const isInitialized = ref(false)
-  const isAdmin = ref(false) // From the admin custom claim; refreshed on each auth state change
+  const hasAdminAccess = ref(false) // From the admin custom claim; refreshed on each auth state change
+  // Admins can switch admin features off to use the app as a parent sees it (per device, default on).
+  // UI only: the claim, rules and functions are unchanged.
+  const adminMode = ref(localStorage.getItem('bottin-admin-mode') !== 'off')
+  const isAdmin = computed(() => hasAdminAccess.value && adminMode.value)
   const registrationDisabled = ref(false) // Registration enabled for authorized parents/staff
 
   // Getters
@@ -201,20 +205,25 @@ export const useAuthStore = defineStore('auth', () => {
     })
   }
 
+  const setAdminMode = on => {
+    adminMode.value = on
+    localStorage.setItem('bottin-admin-mode', on ? 'on' : 'off')
+  }
+
   // Read the admin custom claim. Pass forceRefresh to pick up a claim granted since sign-in.
   const refreshAdminStatus = async (forceRefresh = false) => {
     if (!user.value) {
-      isAdmin.value = false
+      hasAdminAccess.value = false
       return false
     }
     try {
       const idTokenResult = await user.value.getIdTokenResult(forceRefresh)
-      isAdmin.value = !!idTokenResult.claims.admin
+      hasAdminAccess.value = !!idTokenResult.claims.admin
     } catch (error_) {
       console.error('Failed to check admin status:', error_)
-      isAdmin.value = false
+      hasAdminAccess.value = false
     }
-    return isAdmin.value
+    return hasAdminAccess.value
   }
 
   // Register new user (only if email exists in parents or staff collections)
@@ -514,6 +523,8 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     error,
     isInitialized,
+    hasAdminAccess,
+    adminMode,
     isAdmin,
     serviceHealth,
     registrationDisabled,
@@ -527,6 +538,7 @@ export const useAuthStore = defineStore('auth', () => {
     // Actions
     initializeAuth,
     refreshAdminStatus,
+    setAdminMode,
     register,
     login,
     logout,

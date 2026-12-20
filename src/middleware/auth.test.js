@@ -4,16 +4,22 @@ import { authMiddleware } from './auth.js'
 const authStore = {}
 vi.mock('@/stores/auth', () => ({ useAuthStore: () => authStore }))
 
-function setAuth ({ authenticated = false, verified = false, admin = false, adminAfterRefresh = admin } = {}) {
+function setAuth ({ authenticated = false, verified = false, admin = false, adminAfterRefresh = admin, adminMode = true } = {}) {
   Object.assign(authStore, {
     isInitialized: true,
     isAuthenticated: authenticated,
     isEmailVerified: verified,
-    isAdmin: admin,
+    hasAdminAccess: admin,
+    adminMode,
     initializeAuth: vi.fn(),
     refreshAdminStatus: vi.fn(async () => {
-      authStore.isAdmin = adminAfterRefresh
+      authStore.hasAdminAccess = adminAfterRefresh
     }),
+  })
+  // Like the store: the claim and the switch together
+  Object.defineProperty(authStore, 'isAdmin', {
+    configurable: true,
+    get: () => authStore.hasAdminAccess && authStore.adminMode,
   })
 }
 
@@ -66,6 +72,12 @@ describe('authMiddleware', () => {
       setAuth({ authenticated: true, verified: true })
       expect(await authMiddleware.requireAdmin(route('/admin/parents'))).toBe('/')
       expect(authStore.refreshAdminStatus).toHaveBeenCalledWith(true)
+    })
+
+    test('admin with admin mode off: goes home without refreshing the token', async () => {
+      setAuth({ authenticated: true, verified: true, admin: true, adminMode: false })
+      expect(await authMiddleware.requireAdmin(route('/admin/parents'))).toBe('/')
+      expect(authStore.refreshAdminStatus).not.toHaveBeenCalled()
     })
 
     test('admin claim granted since sign-in: proceeds after the refresh', async () => {

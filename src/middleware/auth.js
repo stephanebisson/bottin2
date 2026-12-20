@@ -34,7 +34,7 @@ export const authMiddleware = {
 
   /**
    * Middleware for admin pages: requireAuth, then the admin claim.
-   * Non-admins go to the home page.
+   * Non-admins, and admins with admin mode off, go to the home page.
    */
   requireAdmin: async to => {
     const authStore = useAuthStore()
@@ -48,7 +48,7 @@ export const authMiddleware = {
     }
 
     // A claim granted since sign-in is only in a refreshed token
-    if (!authStore.isAdmin) {
+    if (!authStore.hasAdminAccess) {
       await authStore.refreshAdminStatus(true)
     }
 
