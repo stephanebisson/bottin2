@@ -1169,7 +1169,8 @@
       "class": "Pick a class.",
       "seriesDates": "Pick the first and last week.",
       "workshops": "Name at least one workshop.",
-      "schoolYear": "Dates must fall within the current school year, July 1 to June 30."
+      "schoolYear": "Dates must fall within the current school year, July 1 to June 30.",
+      "weekday": "Pick the day of the week."
     },
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
@@ -1201,7 +1202,8 @@
       "firstDate": "First week",
       "lastDate": "Last week",
       "preview": "{{PLURAL:$1|One date|$1 dates}}, every $2.",
-      "skipped": "{{PLURAL:$1|One day without school is skipped|$1 days without school are skipped}}."
+      "skipped": "{{PLURAL:$1|One day without school is skipped|$1 days without school are skipped}}.",
+      "weekday": "Day of the week"
     },
     "library": {
       "needLabel": "Book lending, reading if possible"

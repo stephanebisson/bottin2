@@ -1176,7 +1176,8 @@
       "class": "Choisissez une classe.",
       "seriesDates": "Choisissez la première et la dernière semaine.",
       "workshops": "Nommez au moins un atelier.",
-      "schoolYear": "Les dates doivent être dans l'année scolaire en cours, du 1er juillet au 30 juin."
+      "schoolYear": "Les dates doivent être dans l'année scolaire en cours, du 1er juillet au 30 juin.",
+      "weekday": "Choisissez le jour de la semaine."
     },
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
@@ -1208,7 +1209,8 @@
       "firstDate": "Première semaine",
       "lastDate": "Dernière semaine",
       "preview": "{{PLURAL:$1|Une date|$1 dates}}, chaque $2.",
-      "skipped": "{{PLURAL:$1|Un jour sans école est sauté|$1 jours sans école sont sautés}}."
+      "skipped": "{{PLURAL:$1|Un jour sans école est sauté|$1 jours sans école sont sautés}}.",
+      "weekday": "Jour de la semaine"
     },
     "library": {
       "needLabel": "Prêt de livres, lecture si possible"
