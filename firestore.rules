@@ -72,8 +72,8 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read: if verified();
-      allow create: if verified() && request.resource.data.updatedBy.uid == request.auth.uid && createdByMe()
-        && (!(request.resource.data.type in adminOnlyTypes()) || isAdmin());
+      // For now only admins create events (parents and committees sign up for them)
+      allow create: if verified() && isAdmin() && request.resource.data.updatedBy.uid == request.auth.uid && createdByMe();
       allow update: if verified() && request.resource.data.updatedBy.uid == request.auth.uid && creatorUnchanged()
         && (isAdmin()
           || (!(resource.data.type in adminOnlyTypes()) && !(request.resource.data.type in adminOnlyTypes()))

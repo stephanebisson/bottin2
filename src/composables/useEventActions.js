@@ -60,11 +60,8 @@ export function useEventActions () {
     return !!committee && (authStore.isAdmin || myCommittees.value.has(committee.toLowerCase()))
   }
 
-  // The types the user may create: admin-only ones by admins, a committee's by its members and admins
-  const canCreateType = typeKey => {
-    const type = getEventType(typeKey)
-    return !!type && (!type.adminOnly || authStore.isAdmin) && (!type.committee || manages(typeKey))
-  }
+  // For now only admins create events, of every type; parents and committees sign up for them
+  const canCreateType = typeKey => !!getEventType(typeKey) && authStore.isAdmin
 
   // Whether the event is on the user's calendar: a committee's slots for the classes they concern,
   // the user's own sign-ups, and all of them for the committee and admins
@@ -78,11 +75,8 @@ export function useEventActions () {
       || (!!key && event.needsList.some(need => need.commitments[key]))
   }
 
-  // Admin-only types are edited by admins; a type this version doesn't know, by no one
-  const canEdit = event => {
-    const type = getEventType(event.type)
-    return !!type && (!type.adminOnly || authStore.isAdmin)
-  }
+  // Edited and cancelled by admins, as only they create events for now; a type this version doesn't know, by no one
+  const canEdit = event => !!getEventType(event.type) && authStore.isAdmin
 
   // An event created by mistake: deleted by its creator or an admin (admin-only types, by admins only)
   const canDelete = event => authStore.isAdmin
