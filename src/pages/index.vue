@@ -89,6 +89,8 @@
         :account-active="accountActiveProgress"
         :class-assigned="classAssignedProgress"
         :email-sent="emailSentProgress"
+        :library-planned="libraryPlannedProgress"
+        :missing-school-days="missingSchoolDaysCount"
         :no-children="noChildrenCount"
         :pending-feedback="pendingFeedbackCount"
         :updated="updatedProgress"
@@ -103,6 +105,7 @@
   import { useRoute, useRouter } from 'vue-router'
   import { useTranslate } from '@/composables/useTranslate'
   import { ENTITY_STYLES } from '@/config/entities'
+  import { schoolDays } from '@/config/eventTypes'
   import { getFunctionsBaseUrl, secureFetch } from '@/config/functions.js'
   import { db } from '@/firebase'
   import { FeedbackRepository } from '@/repositories/FeedbackRepository'
@@ -222,6 +225,18 @@
   const classAssignedProgress = computed(() =>
     progress(firebaseStore.studentsDTO, s => s.className),
   )
+
+  // Beginning of year setup: the first and last day of school, and each class's library slots
+  const missingSchoolDaysCount = computed(() =>
+    Object.values(schoolDays(firebaseStore.eventsDTO)).filter(day => !day).length,
+  )
+
+  const libraryPlannedProgress = computed(() => {
+    const planned = new Set(firebaseStore.eventsDTO
+      .filter(event => event.type === 'library' && !event.isCancelled)
+      .flatMap(event => event.audience.ids))
+    return progress(firebaseStore.classes, classItem => planned.has(classItem.classLetter ?? classItem.id))
+  })
 
   // Navigation tiles
   const navigationItems = computed(() => [

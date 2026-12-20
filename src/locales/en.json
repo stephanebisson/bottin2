@@ -233,11 +233,13 @@
       "emailSent": "Email sent",
       "updated": "Info updated",
       "classAssigned": "Class assigned",
-      "accountActive": "Accounts activated"
+      "accountActive": "Accounts activated",
+      "libraryPlanned": "Classes with library slots"
     },
     "todo": {
       "pendingFeedback": "{{PLURAL:$1|pending comment|pending comments}}",
-      "noChildren": "{{PLURAL:$1|parent without children|parents without children}}"
+      "noChildren": "{{PLURAL:$1|parent without children|parents without children}}",
+      "missingSchoolDays": "{{PLURAL:$1|first or last day of school to enter|first and last day of school to enter}}"
     }
   },
   "debug": {

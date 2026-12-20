@@ -72,12 +72,15 @@
     noChildren: { type: Number, default: null },
     pendingFeedback: { type: Number, default: null },
     accountActive: { type: Object, default: null },
+    libraryPlanned: { type: Object, default: null },
+    missingSchoolDays: { type: Number, default: null },
   })
 
   const progressItems = computed(() => [
     { key: 'emailSent', progress: props.emailSent, to: '/admin/parents?emailStatus=notSent', color: 'warning' },
     { key: 'updated', progress: props.updated, to: '/admin/parents?submitted=no', color: 'warning' },
     { key: 'classAssigned', progress: props.classAssigned, to: '/admin/students?unassigned=1', color: 'warning' },
+    { key: 'libraryPlanned', progress: props.libraryPlanned, to: '/calendar', color: 'warning' },
     { key: 'accountActive', progress: props.accountActive, to: '/admin/parents?account=notActive', color: 'primary', tracking: true },
   ]
     .filter(item => item.progress?.total > 0 && (item.tracking || item.progress.done < item.progress.total))
@@ -90,6 +93,7 @@
   }
 
   const countItems = computed(() => [
+    { key: 'missingSchoolDays', count: props.missingSchoolDays, to: '/calendar' },
     { key: 'noChildren', count: props.noChildren, to: '/admin/parents?noChildren=1' },
     { key: 'pendingFeedback', count: props.pendingFeedback, to: '/admin/feedback?status=pending' },
   ].filter(item => item.count > 0))
