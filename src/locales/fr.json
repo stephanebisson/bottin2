@@ -239,7 +239,8 @@
     "todo": {
       "pendingFeedback": "{{PLURAL:$1|commentaire en attente|commentaires en attente}}",
       "noChildren": "{{PLURAL:$1|parent sans enfant|parents sans enfant}}",
-      "missingSchoolDays": "{{PLURAL:$1|jour de rentrée ou de fin d'année à entrer|premier et dernier jour d'école à entrer}}"
+      "firstDay": "Premier jour d'école à entrer",
+      "lastDay": "Dernier jour d'école à entrer"
     }
   },
   "debug": {

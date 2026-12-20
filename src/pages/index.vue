@@ -90,7 +90,7 @@
         :class-assigned="classAssignedProgress"
         :email-sent="emailSentProgress"
         :library-planned="libraryPlannedProgress"
-        :missing-school-days="missingSchoolDaysCount"
+        :missing-school-days="missingSchoolDays"
         :no-children="noChildrenCount"
         :pending-feedback="pendingFeedbackCount"
         :updated="updatedProgress"
@@ -227,9 +227,10 @@
   )
 
   // Beginning of year setup: the first and last day of school, and each class's library slots
-  const missingSchoolDaysCount = computed(() =>
-    Object.values(schoolDays(firebaseStore.eventsDTO)).filter(day => !day).length,
-  )
+  const missingSchoolDays = computed(() => {
+    const { first, last } = schoolDays(firebaseStore.eventsDTO)
+    return [!first && 'firstDay', !last && 'lastDay'].filter(Boolean)
+  })
 
   const libraryPlannedProgress = computed(() => {
     const planned = new Set(firebaseStore.eventsDTO

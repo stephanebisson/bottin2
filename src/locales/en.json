@@ -239,7 +239,8 @@
     "todo": {
       "pendingFeedback": "{{PLURAL:$1|pending comment|pending comments}}",
       "noChildren": "{{PLURAL:$1|parent without children|parents without children}}",
-      "missingSchoolDays": "{{PLURAL:$1|first or last day of school to enter|first and last day of school to enter}}"
+      "firstDay": "First day of school to enter",
+      "lastDay": "Last day of school to enter"
     }
   },
   "debug": {

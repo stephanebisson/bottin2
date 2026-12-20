@@ -38,6 +38,22 @@
       </v-col>
 
       <v-col
+        v-for="day in missingSchoolDays"
+        :key="day"
+        cols="6"
+        md="12"
+      >
+        <v-card
+          class="h-100"
+          color="warning"
+          to="/calendar"
+          variant="tonal"
+        >
+          <v-card-text class="text-body-medium">{{ $i18n(`dashboard.todo.${day}`) }}</v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col
         v-for="item in countItems"
         :key="item.key"
         cols="6"
@@ -73,7 +89,8 @@
     pendingFeedback: { type: Number, default: null },
     accountActive: { type: Object, default: null },
     libraryPlanned: { type: Object, default: null },
-    missingSchoolDays: { type: Number, default: null },
+    // 'firstDay' and/or 'lastDay', when not on the calendar yet
+    missingSchoolDays: { type: Array, default: () => [] },
   })
 
   const progressItems = computed(() => [
@@ -93,12 +110,11 @@
   }
 
   const countItems = computed(() => [
-    { key: 'missingSchoolDays', count: props.missingSchoolDays, to: '/calendar' },
     { key: 'noChildren', count: props.noChildren, to: '/admin/parents?noChildren=1' },
     { key: 'pendingFeedback', count: props.pendingFeedback, to: '/admin/feedback?status=pending' },
   ].filter(item => item.count > 0))
 
-  const hasItems = computed(() => progressItems.value.length + countItems.value.length > 0)
+  const hasItems = computed(() => progressItems.value.length + countItems.value.length + props.missingSchoolDays.length > 0)
 
   defineExpose({ hasItems })
 </script>
