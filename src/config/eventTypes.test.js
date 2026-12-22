@@ -87,11 +87,6 @@ describe('home items of a pedagogical day', () => {
     }
   })
 
-  test('✕ hides one item and keeps the other', () => {
-    const event = pedagogicalDay({ dismissed: { parent_1: { daycareSignup: new Date() } } })
-    expect(keysAt([event], '2027-02-10T10:00:00')).toEqual(['noSchool:info'])
-  })
-
   test('nothing once the day has passed, or when it is cancelled', () => {
     expect(keysAt([pedagogicalDay()], '2027-02-15T10:00:00')).toEqual([])
     expect(keysAt([pedagogicalDay({ status: 'cancelled' })], '2027-02-10T10:00:00')).toEqual([])

@@ -45,7 +45,7 @@ service cloud.firestore {
     }
 
     // Calendar events: created and edited by admins for now, every change recorded in /history by a function.
-    // Parents answer them: attendance, sign-ups to needs, dismissals.
+    // Parents answer them: attendance and sign-ups to needs.
     // adminOnlyTypes() must list the adminOnly types of src/config/eventTypes.js (a test checks it).
     function verified() {
       return request.auth != null && request.auth.token.email_verified;
@@ -54,10 +54,10 @@ service cloud.firestore {
       return verified() && request.auth.token.get('admin', false) == true;
     }
     function adminOnlyTypes() { return ['pedagogicalDay', 'holiday', 'firstDay', 'lastDay']; }
-    // Non-admins may change only their answers: attendance, sign-ups to needs, and dismissals
+    // Non-admins may change only their answers: attendance and sign-ups to needs
     function onlyParentAnswers() {
       return request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['attendance', 'needs', 'dismissed', 'updatedBy', 'updatedAt'])
+               .hasOnly(['attendance', 'needs', 'updatedBy', 'updatedAt'])
           && request.resource.data.get('attendance', {}).diff(resource.data.get('attendance', {})).affectedKeys()
                .hasOnly(['responses']);
     }

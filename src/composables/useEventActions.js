@@ -28,8 +28,8 @@ export function useEventActions () {
     }
   }
 
-  // Who "me" is on an event (✕ and sign-ups): the parent record, or the account for users who have none
-  const dismissKey = computed(() => firebaseStore.currentParent?.id ?? authStore.user?.uid ?? null)
+  // Who "me" is on an event's sign-ups: the parent record, or the account for users who have none
+  const myKey = computed(() => firebaseStore.currentParent?.id ?? authStore.user?.uid ?? null)
 
   // The signed-in parent's children, youngest grade first
   const myChildren = computed(() => {
@@ -70,7 +70,7 @@ export function useEventActions () {
     if (!type?.audienceOnly || manages(event.type)) {
       return true
     }
-    const key = dismissKey.value
+    const key = myKey.value
     return isForChildren(event, myChildren.value)
       || (!!key && event.needsList.some(need => need.commitments[key]))
   }
@@ -91,7 +91,7 @@ export function useEventActions () {
 
   return {
     actor,
-    dismissKey,
+    myKey,
     myChildren,
     myCommittees,
     manages,
@@ -123,16 +123,12 @@ export function useEventActions () {
     // Signs the signed-in user up for a need, or withdraws them; never anyone else
     async volunteer (event, needId) {
       const me = actor()
-      const who = { type: firebaseStore.currentParent ? 'parent' : 'user', id: dismissKey.value, name: me.name }
-      await repository.setCommitment(event.id, needId, dismissKey.value, { who, quantity: 1, addedBy: me, at: new Date() }, me)
+      const who = { type: firebaseStore.currentParent ? 'parent' : 'user', id: myKey.value, name: me.name }
+      await repository.setCommitment(event.id, needId, myKey.value, { who, quantity: 1, addedBy: me, at: new Date() }, me)
       await refresh()
     },
     async withdraw (event, needId) {
-      await repository.setCommitment(event.id, needId, dismissKey.value, null, actor())
-      await refresh()
-    },
-    async dismiss (event, itemKey) {
-      await repository.dismiss(event.id, dismissKey.value, itemKey, actor())
+      await repository.setCommitment(event.id, needId, myKey.value, null, actor())
       await refresh()
     },
     async remove (event) {

@@ -12,7 +12,7 @@ describe('eventChanges', () => {
   })
 
   test('a removed field', () => {
-    expect(eventChanges({ dismissed: { p1: { k: 1 } } }, { dismissed: {} }))
-      .toEqual([{ path: ['dismissed', 'p1'], before: { k: 1 }, after: null }])
+    expect(eventChanges({ needs: { n1: { label: 'A' } } }, { needs: {} }))
+      .toEqual([{ path: ['needs', 'n1'], before: { label: 'A' }, after: null }])
   })
 })

@@ -1,5 +1,5 @@
 /**
- * Event types. Every event shares dates, audience, status, attendance, dismissals and history;
+ * Event types. Every event shares dates, audience, status, attendance and history;
  * a type adds what is its own:
  * - validateDetails(details) → { details, errors }: checks and normalizes its `details`
  * - homeItems(event, ctx) → items for one parent's "À venir" card (see collectHomeItems)
@@ -35,7 +35,6 @@ export const BASE_FIELD_LABELS = {
   'needs': 'events.field.needs',
   'attendance.options': 'events.field.attendanceOptions',
   'attendance.responses': 'events.field.attendanceResponses',
-  'dismissed': 'events.field.dismissed',
 }
 
 function trimmed (value) {
@@ -330,7 +329,7 @@ export function collectHomeItems (events, ctx) {
     }
     const eventItems = type?.homeItems ? type.homeItems(event, ctx) : [genericItem(event, ctx)]
     for (const item of eventItems) {
-      if (item && !event.isDismissed(ctx.parentId, item.key)) {
+      if (item) {
         items.push({ ...item, event })
       }
     }

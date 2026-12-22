@@ -26,25 +26,13 @@
       class="upcoming-item mb-2"
       :class="`upcoming-item--${item.priority}`"
     >
-      <div class="d-flex align-start pa-3 ga-2">
-        <component
-          :is="homeItemComponent(item.kind)"
-          class="flex-grow-1 upcoming-item-content"
-          :item="item"
-          role="link"
-          @click="openEvent($event, item)"
-        />
-
-        <v-btn
-          :aria-label="$i18n('events.dismiss')"
-          density="comfortable"
-          icon="mdi-close"
-          size="small"
-          :title="$i18n('events.dismiss')"
-          variant="text"
-          @click="dismiss(item)"
-        />
-      </div>
+      <component
+        :is="homeItemComponent(item.kind)"
+        class="pa-3 upcoming-item-content"
+        :item="item"
+        role="link"
+        @click="openEvent($event, item)"
+      />
     </v-card>
   </div>
 </template>
@@ -69,7 +57,7 @@
   const items = computed(() => {
     const now = new Date()
     return collectHomeItems(firebaseStore.eventsDTO, {
-      parentId: actions.dismissKey.value,
+      parentId: actions.myKey.value,
       uid: authStore.user?.uid ?? null,
       children: actions.myChildren.value,
       committees: actions.myCommittees.value,
@@ -84,14 +72,6 @@
       return
     }
     router.push(`/calendar/${item.event.id}`)
-  }
-
-  async function dismiss (item) {
-    try {
-      await actions.dismiss(item.event, item.key)
-    } catch (error) {
-      console.error('Error dismissing home item:', error)
-    }
   }
 </script>
 

@@ -1,5 +1,5 @@
 <template>
-  <!-- Who changed what, newest first. Dismissed home card items are private and left out. -->
+  <!-- Who changed what, newest first. Home card items hidden before hiding was removed are private and left out. -->
   <v-list v-if="lines.length > 0" class="py-0" density="compact">
     <v-list-item v-for="line in lines" :key="line.id" class="px-0">
       <v-list-item-title class="text-body-medium text-wrap">{{ line.text }}</v-list-item-title>

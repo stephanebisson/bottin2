@@ -102,20 +102,17 @@ describe('EventDTO', () => {
     expect(event.details.daycare.registration.closesAt).toEqual(new Date('2027-02-08'))
   })
 
-  test('attendance options in order, answers and dismissals', () => {
+  test('attendance options in order and answers', () => {
     const event = new EventDTO({
       ...pedagogicalDay,
       attendance: {
         options: { o2: { label: 'Sortie', order: 2 }, o1: { label: 'École', order: 1 } },
         responses: { stu_1: { option: 'o2' }, stu_2: { option: NOT_GOING } },
       },
-      dismissed: { parent_1: { daycareSignup: new Date() } },
     })
     expect(event.attendanceOptions.map(o => o.id)).toEqual(['o1', 'o2'])
     expect(event.responseOf('stu_1')).toBe('o2')
     expect(event.responseOf('stu_3')).toBeNull()
-    expect(event.isDismissed('parent_1', 'daycareSignup')).toBe(true)
-    expect(event.isDismissed('parent_1', 'noSchool')).toBe(false)
   })
 
   test('leaves creation and update metadata to the repository', () => {

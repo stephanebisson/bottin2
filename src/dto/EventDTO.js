@@ -19,7 +19,7 @@ const META_FIELDS = new Set(['createdBy', 'updatedBy', 'createdAt', 'updatedAt']
 
 const CONTENT_FIELDS = new Set([
   'type', 'title', 'description', 'location', 'allDay', 'startDate', 'endDate', 'start', 'end',
-  'audience', 'status', 'needs', 'attendance', 'dismissed', 'details', 'schemaVersion', 'schoolYear', 'seriesId',
+  'audience', 'status', 'needs', 'attendance', 'details', 'schemaVersion', 'schoolYear', 'seriesId',
 ])
 
 function isPlainObject (value) {
@@ -77,7 +77,6 @@ export class EventDTO {
       options: isPlainObject(attendance.options) ? attendance.options : {},
       responses: isPlainObject(attendance.responses) ? attendance.responses : {},
     }
-    this.dismissed = isPlainObject(fields.dismissed) ? fields.dismissed : {}
 
     // Known types check their own details; an unknown type's are kept as they are
     const details = isPlainObject(fields.details) ? fields.details : {}
@@ -157,10 +156,6 @@ export class EventDTO {
     return this.attendance.responses[studentId]?.option ?? null
   }
 
-  isDismissed (parentId, itemKey) {
-    return !!parentId && !!this.dismissed[parentId]?.[itemKey]
-  }
-
   isValid () {
     return this.getValidationErrors().length === 0
   }
@@ -207,7 +202,6 @@ export class EventDTO {
       seriesId: this.seriesId,
       needs: this.needs,
       attendance: this.attendance,
-      dismissed: this.dismissed,
       details: this.details,
       schemaVersion: this.schemaVersion,
       schoolYear: this.schoolYear,

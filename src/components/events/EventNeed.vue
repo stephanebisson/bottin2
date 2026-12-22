@@ -54,9 +54,9 @@
   const actions = useEventActions()
   const saving = ref(false)
 
-  const mine = computed(() => !!actions.dismissKey.value && !!props.need.commitments[actions.dismissKey.value])
+  const mine = computed(() => !!actions.myKey.value && !!props.need.commitments[actions.myKey.value])
   // A full need, a cancelled or past event, or a kind this version doesn't know takes no one new
-  const canJoin = computed(() => !!actions.dismissKey.value
+  const canJoin = computed(() => !!actions.myKey.value
     && props.need.kind === 'people'
     && props.need.filled < props.need.quantity
     && !props.event.isCancelled

@@ -59,7 +59,7 @@
   const role = computed(() => props.item.props.role)
   const openNeeds = computed(() => event.value.needsList.filter(need => need.filled < need.quantity))
   // "Accompagner au musée (9 h à 11 h 30)"
-  const committed = computed(() => event.value.committedNeeds(actions.dismissKey.value)
+  const committed = computed(() => event.value.committedNeeds(actions.myKey.value)
     .map(need => {
       const label = need.label || $i18n('events.needs.defaultLabel')
       return need.startTime ? `${label} (${formatTimeRange(need.startTime, need.endTime, locale.value)})` : label

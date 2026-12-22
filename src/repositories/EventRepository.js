@@ -91,11 +91,6 @@ export class EventRepository {
       : { path, deleted: true }], actor)
   }
 
-  // ✕ on a home card item
-  async dismiss (eventId, parentId, itemKey, actor) {
-    await this.writeChanges(eventId, [{ path: ['dismissed', parentId, itemKey], value: new Date(), deleted: false }], actor)
-  }
-
   async writeChanges (eventId, changes, actor) {
     if (changes.length === 0) {
       return

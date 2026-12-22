@@ -1079,7 +1079,6 @@
     "noSchoolOn": "Pas d'école $1",
     "notFound": "Cet événement n'existe pas ou a été supprimé.",
     "readOnly": "Mettez l'app à jour pour modifier cet événement.",
-    "dismiss": "Masquer",
     "type": {
       "pedagogicalDay": "Journée pédagogique",
       "holiday": "Congé",
@@ -1104,7 +1103,6 @@
       "daycareRegistration": "Inscription au service de garde",
       "attendanceOptions": "Choix de présence",
       "attendanceResponses": "Présence",
-      "dismissed": "Éléments masqués",
       "location": "Lieu",
       "needs": "Besoins",
       "time": "Heure",
