@@ -143,7 +143,7 @@
   const props = defineProps({
     // The slot edited, or none for a new one
     timetableSlot: { type: Object, default: null },
-    // Where a new slot starts: { weekday, startTime, endTime, classes }
+    // Where a new slot starts: { weekday, startTime, endTime, classes, subject }
     start: { type: Object, default: () => ({}) },
   })
 
@@ -157,7 +157,7 @@
   const { classOptions } = useEventAudience()
 
   const draft = reactive({
-    subject: props.timetableSlot?.subject ?? null,
+    subject: props.timetableSlot?.subject ?? props.start.subject ?? null,
     weekday: props.timetableSlot?.weekday ?? props.start.weekday ?? null,
     startTime: props.timetableSlot?.startTime ?? props.start.startTime ?? '',
     endTime: props.timetableSlot?.endTime ?? props.start.endTime ?? '',

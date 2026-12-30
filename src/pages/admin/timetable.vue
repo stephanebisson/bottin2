@@ -13,15 +13,38 @@
 
     <v-alert v-if="firebaseStore.timetableErrorDTO" class="mb-4" :text="firebaseStore.timetableErrorDTO" type="error" />
 
-    <!-- All classes at once, where overlaps stand out, or one class's week -->
-    <v-select
-      v-model="shownClass"
-      class="class-filter mb-2"
-      density="compact"
-      hide-details
-      :items="filterOptions"
-      variant="outlined"
-    />
+    <!-- Any mix of classes and subjects; none picked in a group shows all of it, where overlaps stand out -->
+    <div class="filters mb-2">
+      <div class="text-label-large text-medium-emphasis">{{ $i18n('timetable.field.classes') }}</div>
+
+      <v-chip-group v-model="shownClasses" column multiple selected-class="text-primary">
+        <v-chip
+          v-for="option in classOptions"
+          :key="option.value"
+          filter
+          size="small"
+          :value="option.value"
+          variant="outlined"
+        >
+          {{ option.label }}
+        </v-chip>
+      </v-chip-group>
+
+      <div class="text-label-large text-medium-emphasis">{{ $i18n('timetable.field.subject') }}</div>
+
+      <v-chip-group v-model="shownSubjects" column multiple selected-class="text-primary">
+        <v-chip
+          v-for="subject in SUBJECTS"
+          :key="subject.key"
+          filter
+          size="small"
+          :value="subject.key"
+          variant="outlined"
+        >
+          {{ $i18n(`timetable.subject.${subject.key}`) }}
+        </v-chip>
+      </v-chip-group>
+    </div>
 
     <v-card class="grid-card">
       <div class="grid">
@@ -91,7 +114,7 @@
   import { useEventAudience } from '@/composables/useEventAudience'
   import { useTranslate } from '@/composables/useTranslate'
   import { schoolDays } from '@/config/eventTypes'
-  import { GRID_END, GRID_START, SCHOOL_WEEKDAYS } from '@/config/timetable'
+  import { GRID_END, GRID_START, SCHOOL_WEEKDAYS, SUBJECTS } from '@/config/timetable'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatClockTime, formatTimeRange } from '@/utils/eventDates'
   import { minutesOf, overlaps } from '@/utils/timetable'
@@ -120,12 +143,13 @@
     return !!first && !!last
   })
 
-  const ALL = 'all'
-  const shownClass = ref(ALL)
-  const filterOptions = computed(() => [
-    { value: ALL, title: $i18n('timetable.allClasses') },
-    ...classOptions.value.map(option => ({ value: option.value, title: option.label })),
-  ])
+  // A slot shows when it has one of the classes and one of the subjects picked; none picked in a group means all
+  const shownClasses = ref([])
+  const shownSubjects = ref([])
+  function isShown (slot) {
+    return (shownClasses.value.length === 0 || slot.classes.some(letter => shownClasses.value.includes(letter)))
+      && (shownSubjects.value.length === 0 || shownSubjects.value.includes(slot.subject))
+  }
 
   // Pixels per minute of the day
   const SCALE = 1.4
@@ -188,7 +212,7 @@
   }
 
   const days = computed(() => {
-    const shown = firebaseStore.timetableDTO.filter(slot => shownClass.value === ALL || slot.classes.includes(shownClass.value))
+    const shown = firebaseStore.timetableDTO.filter(slot => isShown(slot))
     const format = new Intl.DateTimeFormat(locale.value === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'long', timeZone: 'UTC' })
     return SCHOOL_WEEKDAYS.map(weekday => ({
       weekday,
@@ -207,7 +231,7 @@
     formOpen.value = true
   }
 
-  // A click on an empty time adds an hour-long class there, at the quarter hour, for the class shown
+  // A click on an empty time adds an hour-long class there, at the quarter hour
   function addAt (weekday, clickEvent) {
     const offset = clickEvent.offsetY / SCALE
     const start = gridStart + Math.floor(offset / 15) * 15
@@ -217,15 +241,20 @@
       weekday,
       startTime: time(start),
       endTime: time(Math.min(start + 60, minutesOf(GRID_END))),
-      classes: shownClass.value === ALL ? [] : [shownClass.value],
+      // A single class or subject picked starts the new one
+      classes: shownClasses.value.length === 1 ? [...shownClasses.value] : [],
+      subject: shownSubjects.value.length === 1 ? shownSubjects.value[0] : null,
     }
     formOpen.value = true
   }
 </script>
 
 <style scoped>
-.class-filter {
-  max-width: 360px;
+.filters {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 16px;
 }
 
 .grid-card {
