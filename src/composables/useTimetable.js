@@ -4,6 +4,7 @@ import { useEventActions } from '@/composables/useEventActions'
 import { useEventAudience } from '@/composables/useEventAudience'
 import { useTranslate } from '@/composables/useTranslate'
 import { schoolDays } from '@/config/eventTypes'
+import { subjectTeacher } from '@/config/timetable'
 import { useAuthStore } from '@/stores/auth'
 import { useFirebaseDataStore } from '@/stores/firebaseData'
 import { formatTimeRange } from '@/utils/eventDates'
@@ -45,5 +46,8 @@ export function useTimetable () {
 
   const sessionTime = session => formatTimeRange(session.startTime, session.endTime, bananaI18n.locale)
 
-  return { sessions, visibleSessions, sessionTitle, sessionTime, classLabel }
+  // The subject's teacher, from the staff title
+  const sessionTeacher = session => subjectTeacher(session.slot.subject, firebaseStore.staffDTO)?.fullName ?? ''
+
+  return { sessions, visibleSessions, sessionTitle, sessionTime, sessionTeacher, classLabel }
 }

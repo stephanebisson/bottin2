@@ -280,6 +280,7 @@
   import { useRoute } from 'vue-router'
   import { useTranslate } from '@/composables/useTranslate'
   import { FEVES_COMMITTEE_ID, STUDENT_MEMBER_ROLE } from '@/config/committees'
+  import { subjectTeacher } from '@/config/timetable'
   import { ClassRepository } from '@/repositories/ClassRepository.js'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
@@ -525,7 +526,7 @@
     }, 2000)
   }
 
-  // "Anglais · mardi 10 h 15 à 11 h 30", Monday first; the slots are sorted by weekday and time
+  // "Anglais · Thouraya Skik · mardi 10 h 15 à 11 h 30", Monday first; the slots are sorted by weekday and time
   function classTimetable (classLetter) {
     const format = new Intl.DateTimeFormat(bananaI18n.locale === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'long', timeZone: 'UTC' })
     return firebaseStore.timetableDTO
@@ -535,8 +536,9 @@
         // 2023-01-01 was a Sunday
         text: [
           $i18n(`timetable.subject.${slot.subject}`),
+          subjectTeacher(slot.subject, firebaseStore.staffDTO)?.fullName,
           `${format.format(new Date(Date.UTC(2023, 0, 1 + slot.weekday)))} ${formatTimeRange(slot.startTime, slot.endTime, bananaI18n.locale)}`,
-        ].join(' · '),
+        ].filter(Boolean).join(' · '),
         rotation: slot.isRotation,
       }))
   }

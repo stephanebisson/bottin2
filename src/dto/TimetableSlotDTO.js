@@ -11,7 +11,7 @@ import { isDateString } from '@/utils/eventDates'
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
 const META_FIELDS = new Set(['createdBy', 'updatedBy', 'createdAt', 'updatedAt'])
-const CONTENT_FIELDS = new Set(['subject', 'weekday', 'startTime', 'endTime', 'classes', 'teacher', 'adjustments', 'schoolYear'])
+const CONTENT_FIELDS = new Set(['subject', 'weekday', 'startTime', 'endTime', 'classes', 'adjustments', 'schoolYear'])
 
 function isPlainObject (value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -53,8 +53,6 @@ export class TimetableSlotDTO {
     this.endTime = trimmed(fields.endTime)
     // Class letters, in the order they take turns
     this.classes = Array.isArray(fields.classes) ? fields.classes.filter(Boolean) : []
-    // The specialist teacher's staff id, if any
-    this.teacher = fields.teacher || null
     // Keyed by the usual date of the week adjusted
     const adjustments = isPlainObject(fields.adjustments) ? fields.adjustments : {}
     this.adjustments = Object.fromEntries(Object.entries(adjustments)
@@ -113,7 +111,6 @@ export class TimetableSlotDTO {
       startTime: this.startTime,
       endTime: this.endTime,
       classes: this.classes,
-      teacher: this.teacher,
       adjustments: this.adjustments,
       schoolYear: this.schoolYear,
     }

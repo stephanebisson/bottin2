@@ -1251,8 +1251,7 @@
       "weekday": "Jour",
       "startTime": "Début",
       "endTime": "Fin",
-      "classes": "Classes",
-      "teacher": "Spécialiste"
+      "classes": "Classes"
     },
     "form": {
       "newTitle": "Nouveau cours",
@@ -1283,6 +1282,7 @@
       "schoolYear": "Année scolaire manquante.",
       "movedDate": "Indiquez une date de l'année scolaire.",
       "save": "L'enregistrement a échoué. Réessayez."
-    }
+    },
+    "missingTeacher": "Aucun membre du personnel n'a le titre « $2 »: l'enseignant de $1 ne peut pas être indiqué."
   }
 }

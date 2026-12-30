@@ -137,7 +137,7 @@
                 </template>
 
                 <v-list-item-title class="text-body-medium">{{ timetable.sessionTitle(item.session) }}</v-list-item-title>
-                <v-list-item-subtitle>{{ timetable.sessionTime(item.session) }}</v-list-item-subtitle>
+                <v-list-item-subtitle>{{ [timetable.sessionTime(item.session), timetable.sessionTeacher(item.session)].filter(Boolean).join(' · ') }}</v-list-item-subtitle>
               </v-list-item>
 
               <v-list-item

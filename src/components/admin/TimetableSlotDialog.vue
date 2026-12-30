@@ -59,20 +59,9 @@
         variant="outlined"
       />
 
-      <v-autocomplete
-        v-model="draft.teacher"
-        autocomplete="off"
-        class="mt-2"
-        clearable
-        density="compact"
-        :items="teacherOptions"
-        :label="$i18n('timetable.field.teacher')"
-        variant="outlined"
-      />
-
       <!-- Weeks changed from the calendar; put back as usual from here -->
       <template v-if="adjustmentList.length > 0">
-        <div class="text-title-small mb-1">{{ $i18n('timetable.form.adjustments') }}</div>
+        <div class="text-title-small mt-4 mb-1">{{ $i18n('timetable.form.adjustments') }}</div>
 
         <v-list class="py-0" density="compact">
           <v-list-item
@@ -162,7 +151,6 @@
     startTime: props.timetableSlot?.startTime ?? props.start.startTime ?? '',
     endTime: props.timetableSlot?.endTime ?? props.start.endTime ?? '',
     classes: [...(props.timetableSlot?.classes ?? props.start.classes ?? [])],
-    teacher: props.timetableSlot?.teacher ?? null,
     adjustments: { ...props.timetableSlot?.adjustments },
   })
 
@@ -174,11 +162,6 @@
     title: new Intl.DateTimeFormat(locale.value === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'long', timeZone: 'UTC' })
       .format(new Date(Date.UTC(2023, 0, 1 + weekday))),
   })))
-
-  const teacherOptions = computed(() => firebaseStore.staffDTO
-    .filter(member => member.group === 'EF')
-    .map(member => ({ value: member.id, title: member.fullName }))
-    .toSorted((a, b) => a.title.localeCompare(b.title)))
 
   const adjustmentList = computed(() => Object.entries(draft.adjustments)
     .toSorted(([a], [b]) => a.localeCompare(b))
@@ -202,7 +185,6 @@
       startTime: draft.startTime,
       endTime: draft.endTime,
       classes: draft.classes,
-      teacher: draft.teacher || null,
       adjustments: draft.adjustments,
     }
     return props.timetableSlot ? props.timetableSlot.withUpdates(fields) : new TimetableSlotDTO({ ...fields, schoolYear: getCurrentSchoolYear() })

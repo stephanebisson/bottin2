@@ -4,15 +4,24 @@
  * see timetableSessions in src/utils/timetable.js.
  */
 
-// Subjects in the order the Horaire page offers them, each with its colour; labels are `timetable.subject.<key>`
+// Subjects in the order the Horaire page offers them, each with its colour; labels are `timetable.subject.<key>`.
+// Each subject's teacher is the staff member whose title is staffTitle (set on the staff record)
 export const SUBJECTS = [
-  { key: 'english', color: 'blue' },
-  { key: 'physicalEducation', color: 'green' },
-  { key: 'visualArts', color: 'orange' },
+  { key: 'english', color: 'blue', staffTitle: 'Anglais' },
+  { key: 'physicalEducation', color: 'green', staffTitle: 'Éducation physique' },
+  { key: 'visualArts', color: 'orange', staffTitle: 'Arts plastiques' },
 ]
 
 export function getSubject (key) {
   return SUBJECTS.find(subject => subject.key === key) ?? null
+}
+
+const normalized = text => (text ?? '').trim().toLocaleLowerCase('fr')
+
+// The subject's teacher: the school's staff member with its title, or null
+export function subjectTeacher (key, staff = []) {
+  const title = normalized(getSubject(key)?.staffTitle)
+  return (title && staff.find(member => member.group === 'EF' && normalized(member.title) === title)) || null
 }
 
 // Monday to Friday, as weekdayOf counts them (0 is Sunday)

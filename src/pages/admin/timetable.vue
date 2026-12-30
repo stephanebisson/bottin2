@@ -11,6 +11,17 @@
       variant="tonal"
     />
 
+    <!-- A subject's teacher is the staff member with its title -->
+    <v-alert
+      v-for="subject in subjectsWithoutTeacher"
+      :key="subject.key"
+      class="mb-4"
+      density="compact"
+      :text="$i18n('timetable.missingTeacher', $i18n(`timetable.subject.${subject.key}`), subject.staffTitle)"
+      type="warning"
+      variant="tonal"
+    />
+
     <v-alert v-if="firebaseStore.timetableErrorDTO" class="mb-4" :text="firebaseStore.timetableErrorDTO" type="error" />
 
     <!-- Any mix of classes and subjects; none picked in a group shows all of it, where overlaps stand out -->
@@ -89,6 +100,8 @@
 
             <div class="text-label-small">{{ block.time }}</div>
 
+            <div v-if="block.teacher" class="text-label-small class-label">{{ block.teacher }}</div>
+
             <div v-for="label in block.classLabels" :key="label" class="text-label-small class-label">{{ label }}</div>
           </div>
         </div>
@@ -114,7 +127,7 @@
   import { useEventAudience } from '@/composables/useEventAudience'
   import { useTranslate } from '@/composables/useTranslate'
   import { schoolDays } from '@/config/eventTypes'
-  import { GRID_END, GRID_START, SCHOOL_WEEKDAYS, SUBJECTS } from '@/config/timetable'
+  import { GRID_END, GRID_START, SCHOOL_WEEKDAYS, SUBJECTS, subjectTeacher } from '@/config/timetable'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatClockTime, formatTimeRange } from '@/utils/eventDates'
   import { minutesOf, overlaps } from '@/utils/timetable'
@@ -142,6 +155,11 @@
     const { first, last } = schoolDays(firebaseStore.eventsDTO)
     return !!first && !!last
   })
+
+  // Once staff has loaded: subjects no staff member's title names
+  const subjectsWithoutTeacher = computed(() => (firebaseStore.staffDTO.length === 0
+    ? []
+    : SUBJECTS.filter(subject => !subjectTeacher(subject.key, firebaseStore.staffDTO))))
 
   // A slot shows when it has one of the classes and one of the subjects picked; none picked in a group means all
   const shownClasses = ref([])
@@ -193,12 +211,14 @@
     return placed.map(({ slot, lane }) => {
       const classLabels = slot.classes.map(letter => classLabel(letter)).filter(Boolean)
       const time = formatTimeRange(slot.startTime, slot.endTime, locale.value)
+      const teacher = subjectTeacher(slot.subject, firebaseStore.staffDTO)?.fullName ?? ''
       return {
         slot,
+        teacher,
         overlap: hasOverlap(slot),
         time,
         classLabels,
-        tooltip: [$i18n(`timetable.subject.${slot.subject}`), time, ...classLabels].join('\n'),
+        tooltip: [$i18n(`timetable.subject.${slot.subject}`), time, teacher, ...classLabels].filter(Boolean).join('\n'),
         style: {
           // The subject's colour, camelCased as Vuetify's palette names it
           borderLeftColor: colors[slot.subjectColor.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())]?.base,

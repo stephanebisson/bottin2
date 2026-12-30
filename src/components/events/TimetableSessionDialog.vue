@@ -4,7 +4,7 @@
     <v-card-title class="text-wrap">{{ sessionTitle(session) }}</v-card-title>
 
     <v-card-subtitle class="text-wrap">
-      {{ formatEventDate(usualDate, locale) }} · {{ formatTimeRange(session.slot.startTime, session.slot.endTime, locale) }}
+      {{ [formatEventDate(usualDate, locale), formatTimeRange(session.slot.startTime, session.slot.endTime, locale), sessionTeacher(session)].filter(Boolean).join(' · ') }}
     </v-card-subtitle>
 
     <v-card-text>
@@ -102,7 +102,7 @@
   const locale = computed(() => bananaI18n.locale)
   const firebaseStore = useFirebaseDataStore()
   const { actor } = useEventActions()
-  const { sessionTitle } = useTimetable()
+  const { sessionTitle, sessionTeacher } = useTimetable()
   const year = schoolYearRange()
 
   const kinds = ADJUSTMENT_KINDS

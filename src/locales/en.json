@@ -1244,8 +1244,7 @@
       "weekday": "Day",
       "startTime": "Start",
       "endTime": "End",
-      "classes": "Classes",
-      "teacher": "Specialist"
+      "classes": "Classes"
     },
     "form": {
       "newTitle": "New class",
@@ -1276,6 +1275,7 @@
       "schoolYear": "Missing school year.",
       "movedDate": "Enter a date in the school year.",
       "save": "Saving failed. Try again."
-    }
+    },
+    "missingTeacher": "No staff member has the title \"$2\", so the $1 teacher can't be shown."
   }
 }
