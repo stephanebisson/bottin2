@@ -22,7 +22,8 @@
       "students": "Students",
       "staff": "Staff",
       "print": "Print",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "timetable": "Timetable"
     },
     "profile": "My Profile",
     "adminMode": "Admin mode",
@@ -1223,6 +1224,58 @@
     "filter": {
       "all": "All",
       "open": "To fill"
+    },
+    "showTimetable": "Timetable"
+  },
+  "timetable": {
+    "title": "Timetable",
+    "hint": "Each week's specialist classes. Click an empty time to add a class, or a class to change it.",
+    "allClasses": "All classes",
+    "missingSchoolDays": "Class dates run from the first to the last day of school, which aren't on the calendar yet.",
+    "rotation": "Alternating",
+    "overlap": "At the same time as another class for the same class or subject",
+    "subject": {
+      "english": "English",
+      "physicalEducation": "Physical education",
+      "visualArts": "Visual arts"
+    },
+    "field": {
+      "subject": "Subject",
+      "weekday": "Day",
+      "startTime": "Start",
+      "endTime": "End",
+      "classes": "Classes",
+      "teacher": "Specialist"
+    },
+    "form": {
+      "newTitle": "New class",
+      "editTitle": "Edit class",
+      "classesHint": "Several classes take turns week by week, in the order picked",
+      "adjustments": "Weeks changed",
+      "delete": "Delete",
+      "confirmDelete": "Confirm deletion"
+    },
+    "adjust": {
+      "title": "This week",
+      "usual": "As usual",
+      "cancelled": "Cancelled",
+      "cancelledHint": "No class this week; the class loses its turn",
+      "postponed": "Postponed a week",
+      "postponedHint": "The class goes the next week; the rotation shifts for the rest of the year",
+      "moved": "Moved",
+      "movedHint": "The same class, on another date or at another time",
+      "date": "Date",
+      "from": "Instead of $1"
+    },
+    "error": {
+      "subject": "Pick a subject.",
+      "weekday": "Pick a weekday.",
+      "times": "Enter the start and end times.",
+      "timeOrder": "The end must come after the start.",
+      "classes": "Pick at least one class.",
+      "schoolYear": "Missing school year.",
+      "movedDate": "Enter a date in the school year.",
+      "save": "Saving failed. Try again."
     }
   }
 }

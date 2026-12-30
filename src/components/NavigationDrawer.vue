@@ -182,6 +182,11 @@
             to: '/admin/staff-update',
           },
           {
+            title: $i18n('nav.adminMenu.timetable'),
+            icon: 'mdi-timetable',
+            to: '/admin/timetable',
+          },
+          {
             title: $i18n('nav.adminMenu.print'),
             icon: 'mdi-printer',
             to: '/admin/print',

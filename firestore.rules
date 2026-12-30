@@ -89,6 +89,12 @@ service cloud.firestore {
       }
     }
 
+    // The weekly specialist classes, set by admins on the Horaire page
+    match /timetable/{slotId} {
+      allow read: if verified();
+      allow write: if isAdmin();
+    }
+
     match /workflows/{document} {
       allow read, write: if request.auth != null && request.auth.token.email_verified && request.auth.token.admin == true;
 

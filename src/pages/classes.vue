@@ -126,6 +126,18 @@
                   </div>
                 </div>
               </div>
+
+              <!-- The class's weekly specialist classes, read-only -->
+              <div v-if="classTimetable(classItem.classLetter).length > 0" class="class-timetable d-flex align-start ga-2">
+                <v-icon color="secondary" size="small" :title="$i18n('timetable.title')">mdi-timetable</v-icon>
+
+                <div>
+                  <div v-for="line in classTimetable(classItem.classLetter)" :key="line.id" class="text-body-small">
+                    {{ line.text }}
+                    <span v-if="line.rotation" class="text-medium-emphasis">· {{ $i18n('timetable.rotation') }}</span>
+                  </div>
+                </div>
+              </div>
             </v-card-text>
           </v-card>
         </v-col>
@@ -266,15 +278,18 @@
   import { computed, nextTick, onMounted, ref } from 'vue'
   import { useI18n } from 'vue-banana-i18n'
   import { useRoute } from 'vue-router'
+  import { useTranslate } from '@/composables/useTranslate'
   import { FEVES_COMMITTEE_ID, STUDENT_MEMBER_ROLE } from '@/config/committees'
   import { ClassRepository } from '@/repositories/ClassRepository.js'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
+  import { formatTimeRange } from '@/utils/eventDates'
   import { formatGradeLevel } from '@/utils/gradeFormatter.js'
 
   definePage({ meta: { titleKey: 'classes.title' } })
 
   const bananaI18n = useI18n()
+  const $i18n = useTranslate()
 
   // Use centralized data store
   const firebaseStore = useFirebaseDataStore()
@@ -510,6 +525,22 @@
     }, 2000)
   }
 
+  // "Anglais · mardi 10 h 15 à 11 h 30", Monday first; the slots are sorted by weekday and time
+  function classTimetable (classLetter) {
+    const format = new Intl.DateTimeFormat(bananaI18n.locale === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'long', timeZone: 'UTC' })
+    return firebaseStore.timetableDTO
+      .filter(slot => slot.classes.includes(classLetter))
+      .map(slot => ({
+        id: slot.id,
+        // 2023-01-01 was a Sunday
+        text: [
+          $i18n(`timetable.subject.${slot.subject}`),
+          `${format.format(new Date(Date.UTC(2023, 0, 1 + slot.weekday)))} ${formatTimeRange(slot.startTime, slot.endTime, bananaI18n.locale)}`,
+        ].join(' · '),
+        rotation: slot.isRotation,
+      }))
+  }
+
   // Load data on component mount
   onMounted(async () => {
     await Promise.all([
@@ -518,6 +549,7 @@
       firebaseStore.loadStaffDTO(),
       firebaseStore.loadClasses(),
       firebaseStore.loadCommitteesDTO(),
+      firebaseStore.loadTimetableDTO(),
     ])
     await scrollToLinkedClass()
   })
@@ -559,6 +591,10 @@
 
 .class-students {
   padding: 12px 16px 16px;
+}
+
+.class-timetable {
+  padding: 0 16px 16px;
 }
 
 /* Columns size to their names when there is room and shrink together when not,

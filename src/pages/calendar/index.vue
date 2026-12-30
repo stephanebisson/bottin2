@@ -44,6 +44,27 @@
         </v-chip>
       </v-chip-group>
 
+      <!-- The weekly specialist classes, quiet and off by default; admins pick a class -->
+      <div v-if="timetable.visibleSessions.value.length > 0" class="d-flex flex-wrap align-center ga-4 mb-2">
+        <v-switch
+          v-model="showTimetable"
+          color="primary"
+          density="compact"
+          hide-details
+          :label="$i18n('events.showTimetable')"
+        />
+
+        <v-select
+          v-if="showTimetable && authStore.isAdmin"
+          v-model="timetableClass"
+          class="timetable-class"
+          density="compact"
+          hide-details
+          :items="timetableClassOptions"
+          variant="outlined"
+        />
+      </div>
+
       <!-- Desktop: the month -->
       <v-card v-if="mdAndUp" class="mb-6">
         <div class="d-flex align-center px-2 py-1">
@@ -83,7 +104,7 @@
           type="month"
           :weekdays="[1, 2, 3, 4, 5, 6, 0]"
           @click:day="addOn"
-          @click:event="(_, { event }) => openEvent(event.eventId)"
+          @click:event="(_, { event }) => openCalendarItem(event)"
         >
           <!-- Summer: before the first day of school and after the last -->
           <template #day="{ date }">
@@ -100,43 +121,62 @@
 
         <v-card>
           <v-list class="py-0">
-            <v-list-item
-              v-for="event in group.events"
-              :key="event.id"
-              class="event-row"
-              :class="{ 'cancelled': event.isCancelled }"
-              :to="`/calendar/${event.id}`"
-            >
-              <template #prepend>
-                <div class="date-block me-4">
-                  <div class="text-title-large">{{ Number(event.startDate.slice(8, 10)) }}</div>
-                  <div class="text-label-small text-medium-emphasis">{{ weekday(event.startDate) }}</div>
+            <template v-for="item in group.items" :key="item.key">
+              <v-list-item
+                v-if="item.session"
+                class="session-row"
+                density="compact"
+                :link="authStore.isAdmin"
+                @click="authStore.isAdmin && adjust(item.session)"
+              >
+                <template #prepend>
+                  <div class="date-block me-4">
+                    <div class="text-title-small">{{ Number(item.session.date.slice(8, 10)) }}</div>
+                    <div class="text-label-small">{{ weekday(item.session.date) }}</div>
+                  </div>
+                </template>
+
+                <v-list-item-title class="text-body-medium">{{ timetable.sessionTitle(item.session) }}</v-list-item-title>
+                <v-list-item-subtitle>{{ timetable.sessionTime(item.session) }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-list-item
+                v-else
+                class="event-row"
+                :class="{ 'cancelled': item.event.isCancelled }"
+                :to="`/calendar/${item.event.id}`"
+              >
+                <template #prepend>
+                  <div class="date-block me-4">
+                    <div class="text-title-large">{{ Number(item.event.startDate.slice(8, 10)) }}</div>
+                    <div class="text-label-small text-medium-emphasis">{{ weekday(item.event.startDate) }}</div>
+                  </div>
+                </template>
+
+                <v-list-item-title class="event-title">{{ eventTitle(item.event, $i18n) }}</v-list-item-title>
+
+                <v-list-item-subtitle v-if="item.event.isMultiDay">{{ formatEventDates(item.event, locale) }}</v-list-item-subtitle>
+
+                <v-list-item-subtitle v-if="typeComponent(item.event.type, 'summary')">
+                  <component :is="typeComponent(item.event.type, 'summary')" :event="item.event" :hide-needs="filter === 'open'" />
+                </v-list-item-subtitle>
+
+                <!-- Taking a slot right from the list, without opening the event -->
+                <div v-if="filter === 'open'" class="mt-2" @click.stop.prevent>
+                  <EventNeed
+                    v-for="need in openNeeds(item.event)"
+                    :key="need.id"
+                    :event="item.event"
+                    :need="need"
+                  />
                 </div>
-              </template>
 
-              <v-list-item-title class="event-title">{{ eventTitle(event, $i18n) }}</v-list-item-title>
-
-              <v-list-item-subtitle v-if="event.isMultiDay">{{ formatEventDates(event, locale) }}</v-list-item-subtitle>
-
-              <v-list-item-subtitle v-if="typeComponent(event.type, 'summary')">
-                <component :is="typeComponent(event.type, 'summary')" :event="event" :hide-needs="filter === 'open'" />
-              </v-list-item-subtitle>
-
-              <!-- Taking a slot right from the list, without opening the event -->
-              <div v-if="filter === 'open'" class="mt-2" @click.stop.prevent>
-                <EventNeed
-                  v-for="need in openNeeds(event)"
-                  :key="need.id"
-                  :event="event"
-                  :need="need"
-                />
-              </div>
-
-              <template #append>
-                <v-chip v-if="event.isCancelled" color="error" size="small" variant="tonal">{{ $i18n('events.cancelled') }}</v-chip>
-                <v-chip v-else-if="event.isNoSchool" size="small" variant="tonal">{{ $i18n('events.noSchool') }}</v-chip>
-              </template>
-            </v-list-item>
+                <template #append>
+                  <v-chip v-if="item.event.isCancelled" color="error" size="small" variant="tonal">{{ $i18n('events.cancelled') }}</v-chip>
+                  <v-chip v-else-if="item.event.isNoSchool" size="small" variant="tonal">{{ $i18n('events.noSchool') }}</v-chip>
+                </template>
+              </v-list-item>
+            </template>
           </v-list>
         </v-card>
       </div>
@@ -154,6 +194,15 @@
     <v-dialog v-model="formOpen" max-width="600" persistent scrollable>
       <EventFormDialog v-if="formOpen" :date="newDate" @close="formOpen = false" @saved="onSaved" />
     </v-dialog>
+
+    <v-dialog v-model="sessionOpen" max-width="520" persistent scrollable>
+      <TimetableSessionDialog
+        v-if="sessionOpen"
+        :session="adjustedSession"
+        @close="sessionOpen = false"
+        @saved="sessionOpen = false"
+      />
+    </v-dialog>
   </v-container>
 </template>
 
@@ -164,8 +213,11 @@
   import { useDisplay } from 'vuetify'
   import { typeComponent } from '@/components/events/eventTypeComponents'
   import { useEventActions } from '@/composables/useEventActions'
+  import { useEventAudience } from '@/composables/useEventAudience'
+  import { useTimetable } from '@/composables/useTimetable'
   import { useTranslate } from '@/composables/useTranslate'
   import { EVENT_TYPES, eventTitle, getEventType, schoolDays } from '@/config/eventTypes'
+  import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
   import { schoolYearRange } from '@/utils/schoolYear'
@@ -177,6 +229,9 @@
   const actions = useEventActions()
   const router = useRouter()
   const { mdAndUp } = useDisplay()
+  const authStore = useAuthStore()
+  const timetable = useTimetable()
+  const { classOptions } = useEventAudience()
 
   onMounted(() => {
     // Classes and staff name an event's audience; students name each family's children
@@ -186,6 +241,7 @@
       firebaseStore.loadStaffDTO(),
       firebaseStore.loadStudentsDTO(),
       firebaseStore.loadCommitteesDTO(),
+      firebaseStore.loadTimetableDTO(),
     ]).catch(() => {})
   })
 
@@ -235,23 +291,64 @@
 
   const pastCount = computed(() => shownEvents.value.filter(e => e.endDate < today).length)
 
+  // The weekly specialist classes, off by default; parents see their children's classes, admins pick one or all
+  const showTimetable = ref(false)
+  const ALL_CLASSES = 'all'
+  const timetableClass = ref(ALL_CLASSES)
+  const timetableClassOptions = computed(() => [
+    { value: ALL_CLASSES, title: $i18n('timetable.allClasses') },
+    ...classOptions.value.map(option => ({ value: option.value, title: option.label })),
+  ])
+  const shownSessions = computed(() => (showTimetable.value
+    ? timetable.visibleSessions.value.filter(session => timetableClass.value === ALL_CLASSES || session.classLetter === timetableClass.value)
+    : []))
+
+  // Admins adjust one week of a session: cancelled, postponed or moved
+  const sessionOpen = ref(false)
+  const adjustedSession = ref(null)
+  function adjust (session) {
+    adjustedSession.value = session
+    sessionOpen.value = true
+  }
+
+  function openCalendarItem (item) {
+    if (item.session) {
+      if (authStore.isAdmin) {
+        adjust(item.session)
+      }
+      return
+    }
+    openEvent(item.eventId)
+  }
+
+  // Events and sessions by month, each by date; sessions after the day's events
   const groups = computed(() => {
+    const items = [
+      ...shownEvents.value.map(event => ({ key: event.id, date: event.startDate, endDate: event.endDate, event })),
+      ...shownSessions.value.map(session => ({
+        key: `${session.slot.id}-${session.adjustedFrom ?? session.date}`,
+        date: session.date,
+        endDate: session.date,
+        session,
+      })),
+    ].toSorted((a, b) => a.date.localeCompare(b.date) || Number(!!a.session) - Number(!!b.session)
+      || (a.session?.startTime ?? '').localeCompare(b.session?.startTime ?? ''))
     const byMonth = new Map()
-    for (const event of shownEvents.value) {
-      if (!showPast.value && event.endDate < today) {
+    for (const item of items) {
+      if (!showPast.value && item.endDate < today) {
         continue
       }
-      const month = event.startDate.slice(0, 7)
+      const month = item.date.slice(0, 7)
       if (!byMonth.has(month)) {
         byMonth.set(month, [])
       }
-      byMonth.get(month).push(event)
+      byMonth.get(month).push(item)
     }
     const format = new Intl.DateTimeFormat(locale.value === 'fr' ? 'fr-CA' : 'en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    return [...byMonth.entries()].map(([month, events]) => ({
+    return [...byMonth.entries()].map(([month, monthItems]) => ({
       month,
       label: format.format(new Date(`${month}-01T00:00:00Z`)),
-      events,
+      items: monthItems,
     }))
   })
 
@@ -286,13 +383,23 @@
   }
 
   // All-day events by date, so the day never shifts with the time zone
-  const calendarEvents = computed(() => shownEvents.value.map(event => ({
-    title: eventTitle(event, $i18n),
-    start: event.startDate,
-    end: event.endDate,
-    color: eventColor(event),
-    eventId: event.id,
-  })))
+  const calendarEvents = computed(() => [
+    ...shownEvents.value.map(event => ({
+      title: eventTitle(event, $i18n),
+      start: event.startDate,
+      end: event.endDate,
+      color: eventColor(event),
+      eventId: event.id,
+    })),
+    // Quiet: grey, after the day's events
+    ...shownSessions.value.map(session => ({
+      title: timetable.sessionTitle(session),
+      start: session.date,
+      end: session.date,
+      color: 'grey-lighten-2',
+      session,
+    })),
+  ])
 </script>
 
 <style scoped>
@@ -332,6 +439,14 @@
 .event-row :deep(.v-list-item-subtitle) {
   white-space: normal;
   -webkit-line-clamp: unset;
+}
+
+.timetable-class {
+  max-width: 320px;
+}
+
+.session-row {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 .cancelled .event-title {

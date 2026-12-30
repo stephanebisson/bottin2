@@ -7,6 +7,7 @@ import { EventRepository } from '@/repositories/EventRepository.js'
 import { ParentRepository } from '@/repositories/ParentRepository.js'
 import { StaffRepository } from '@/repositories/StaffRepository.js'
 import { StudentRepository } from '@/repositories/StudentRepository.js'
+import { TimetableRepository } from '@/repositories/TimetableRepository.js'
 import { getCurrentSchoolYear } from '@/utils/schoolYear'
 
 // Loaded data is reused for 5 minutes unless a reload is forced
@@ -63,6 +64,7 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
   const staffRepository = new StaffRepository()
   const committeeRepository = new CommitteeRepository()
   const eventRepository = new EventRepository()
+  const timetableRepository = new TimetableRepository()
 
   const students = createCachedCollection('students', () => studentRepository.getAll())
   const parents = createCachedCollection('parents', () => parentDirectoryRepository.getAll())
@@ -70,6 +72,8 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
   const committees = createCachedCollection('committees', () => committeeRepository.getAll())
   // The current school year's calendar
   const events = createCachedCollection('events', () => eventRepository.getBySchoolYear(getCurrentSchoolYear()))
+  // The current school year's weekly specialist classes
+  const timetable = createCachedCollection('timetable', () => timetableRepository.getBySchoolYear(getCurrentSchoolYear()))
   const classes = createCachedCollection('classes', async () => {
     const snapshot = await getDocs(collection(db, 'classes'))
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
@@ -104,6 +108,7 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
       committees.load(forceRefresh),
       classes.load(forceRefresh),
       events.load(forceRefresh),
+      timetable.load(forceRefresh),
       forceRefresh ? loadCurrentParent(currentParentEmail) : Promise.resolve(),
     ])
   }
@@ -143,6 +148,13 @@ export const useFirebaseDataStore = defineStore('firebaseData', () => {
     loadEventsDTO: events.load,
     refreshEventsDTO: () => events.load(true),
     eventRepository,
+
+    timetableDTO: timetable.items,
+    timetableLoadingDTO: timetable.loading,
+    timetableErrorDTO: timetable.error,
+    loadTimetableDTO: timetable.load,
+    refreshTimetableDTO: () => timetable.load(true),
+    timetableRepository,
 
     classes: classes.items,
     classesLoading: classes.loading,

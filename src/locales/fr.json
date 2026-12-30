@@ -22,7 +22,8 @@
       "students": "Élèves",
       "staff": "Personnel",
       "print": "Impression",
-      "feedback": "Commentaires"
+      "feedback": "Commentaires",
+      "timetable": "Horaire"
     },
     "profile": "Mon profil",
     "adminMode": "Mode administrateur",
@@ -1230,6 +1231,58 @@
     "filter": {
       "all": "Tout",
       "open": "À combler"
+    },
+    "showTimetable": "Horaire"
+  },
+  "timetable": {
+    "title": "Horaire",
+    "hint": "Les cours spécialisés de chaque semaine. Cliquez sur une plage libre pour ajouter un cours, ou sur un cours pour le modifier.",
+    "allClasses": "Toutes les classes",
+    "missingSchoolDays": "Les dates des cours sont calculées de la première à la dernière journée d'école, qui ne sont pas encore au calendrier.",
+    "rotation": "En alternance",
+    "overlap": "En même temps qu'un autre cours de la même classe ou de la même matière",
+    "subject": {
+      "english": "Anglais",
+      "physicalEducation": "Éducation physique",
+      "visualArts": "Arts plastiques"
+    },
+    "field": {
+      "subject": "Matière",
+      "weekday": "Jour",
+      "startTime": "Début",
+      "endTime": "Fin",
+      "classes": "Classes",
+      "teacher": "Spécialiste"
+    },
+    "form": {
+      "newTitle": "Nouveau cours",
+      "editTitle": "Modifier le cours",
+      "classesHint": "Plusieurs classes alternent d'une semaine à l'autre, dans l'ordre choisi",
+      "adjustments": "Semaines modifiées",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression"
+    },
+    "adjust": {
+      "title": "Cette semaine",
+      "usual": "Comme d'habitude",
+      "cancelled": "Annulé",
+      "cancelledHint": "Pas de cours cette semaine; la classe perd son tour",
+      "postponed": "Reporté d'une semaine",
+      "postponedHint": "La classe ira la semaine suivante; l'alternance est décalée pour le reste de l'année",
+      "moved": "Déplacé",
+      "movedHint": "La même classe, à une autre date ou à une autre heure",
+      "date": "Date",
+      "from": "Au lieu du $1"
+    },
+    "error": {
+      "subject": "Choisissez une matière.",
+      "weekday": "Choisissez un jour de semaine.",
+      "times": "Indiquez l'heure de début et de fin.",
+      "timeOrder": "La fin doit suivre le début.",
+      "classes": "Choisissez au moins une classe.",
+      "schoolYear": "Année scolaire manquante.",
+      "movedDate": "Indiquez une date de l'année scolaire.",
+      "save": "L'enregistrement a échoué. Réessayez."
     }
   }
 }
