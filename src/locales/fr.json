@@ -1230,14 +1230,14 @@
     },
     "filter": {
       "all": "Tout",
-      "open": "À combler"
-    },
-    "showTimetable": "Horaire"
+      "open": "À combler",
+      "classes": "Classes",
+      "types": "Types"
+    }
   },
   "timetable": {
     "title": "Horaire",
     "hint": "Les cours spécialisés de chaque semaine. Cliquez sur une plage libre pour ajouter un cours, ou sur un cours pour le modifier.",
-    "allClasses": "Toutes les classes",
     "missingSchoolDays": "Les dates des cours sont calculées de la première à la dernière journée d'école, qui ne sont pas encore au calendrier.",
     "rotation": "En alternance",
     "overlap": "En même temps qu'un autre cours de la même classe ou de la même matière",

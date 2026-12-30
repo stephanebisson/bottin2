@@ -1223,14 +1223,14 @@
     },
     "filter": {
       "all": "All",
-      "open": "To fill"
-    },
-    "showTimetable": "Timetable"
+      "open": "To fill",
+      "classes": "Classes",
+      "types": "Types"
+    }
   },
   "timetable": {
     "title": "Timetable",
     "hint": "Each week's specialist classes. Click an empty time to add a class, or a class to change it.",
-    "allClasses": "All classes",
     "missingSchoolDays": "Class dates run from the first to the last day of school, which aren't on the calendar yet.",
     "rotation": "Alternating",
     "overlap": "At the same time as another class for the same class or subject",

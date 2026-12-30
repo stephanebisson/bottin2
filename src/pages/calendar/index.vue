@@ -44,25 +44,37 @@
         </v-chip>
       </v-chip-group>
 
-      <!-- The weekly specialist classes, quiet and off by default; admins pick a class -->
-      <div v-if="timetable.visibleSessions.value.length > 0" class="d-flex flex-wrap align-center ga-4 mb-2">
-        <v-switch
-          v-model="showTimetable"
-          color="primary"
-          density="compact"
-          hide-details
-          :label="$i18n('events.showTimetable')"
-        />
+      <!-- What the calendar shows: classes (the user's children's, or all) and types, timetable subjects included (off by default) -->
+      <div class="filters mb-2">
+        <div class="text-label-large text-medium-emphasis">{{ $i18n('events.filter.classes') }}</div>
 
-        <v-select
-          v-if="showTimetable && authStore.isAdmin"
-          v-model="timetableClass"
-          class="timetable-class"
-          density="compact"
-          hide-details
-          :items="timetableClassOptions"
-          variant="outlined"
-        />
+        <v-chip-group v-model="shownClasses" column multiple selected-class="text-primary">
+          <v-chip
+            v-for="option in classOptions"
+            :key="option.value"
+            filter
+            size="small"
+            :value="option.value"
+            variant="outlined"
+          >
+            {{ option.label }}
+          </v-chip>
+        </v-chip-group>
+
+        <div class="text-label-large text-medium-emphasis">{{ $i18n('events.filter.types') }}</div>
+
+        <v-chip-group v-model="shownTypes" column multiple selected-class="text-primary">
+          <v-chip
+            v-for="option in typeOptions"
+            :key="option.value"
+            filter
+            size="small"
+            :value="option.value"
+            variant="outlined"
+          >
+            {{ option.label }}
+          </v-chip>
+        </v-chip-group>
       </div>
 
       <!-- Desktop: the month -->
@@ -217,6 +229,7 @@
   import { useTimetable } from '@/composables/useTimetable'
   import { useTranslate } from '@/composables/useTranslate'
   import { EVENT_TYPES, eventTitle, getEventType, schoolDays } from '@/config/eventTypes'
+  import { SUBJECTS } from '@/config/timetable'
   import { useAuthStore } from '@/stores/auth'
   import { useFirebaseDataStore } from '@/stores/firebaseData'
   import { formatEventDates, schoolDate } from '@/utils/eventDates'
@@ -287,21 +300,65 @@
     && openNeeds(event).length > 0))
 
   // What the calendar shows: every event the user may see, or the open slots
-  const shownEvents = computed(() => (filter.value === 'open' ? openEvents.value : firebaseStore.eventsDTO.filter(event => actions.isVisible(event))))
+  // Which classes and types the calendar shows. Classes start as the user's children's (all of them for admins
+  // and users with no children); types as every event type, the timetable's subjects off
+  const classLetters = computed(() => classOptions.value.map(option => option.value))
+  const defaultClasses = computed(() => {
+    const mine = [...new Set(actions.myChildren.value.map(child => child.className).filter(Boolean))]
+    return authStore.isAdmin || mine.length === 0 ? classLetters.value : mine
+  })
+  const pickedClasses = ref(null)
+  const shownClasses = computed({
+    get: () => pickedClasses.value ?? defaultClasses.value,
+    set: value => {
+      pickedClasses.value = value
+    },
+  })
+
+  const subjectType = key => `subject:${key}`
+  const hasTimetable = computed(() => firebaseStore.timetableDTO.length > 0)
+  const typeOptions = computed(() => [
+    ...Object.keys(EVENT_TYPES).map(type => ({ value: type, label: $i18n(`events.type.${type}`) })),
+    ...(hasTimetable.value
+      ? SUBJECTS.map(subject => ({ value: subjectType(subject.key), label: $i18n(`timetable.subject.${subject.key}`) }))
+      : []),
+  ])
+  const shownTypes = ref(Object.keys(EVENT_TYPES))
+
+  // The grades of each class, from its students, for events meant for grades
+  const levelsByClass = computed(() => {
+    const map = new Map()
+    for (const student of firebaseStore.studentsDTO) {
+      if (student.className && student.level) {
+        map.set(student.className, (map.get(student.className) ?? new Set()).add(student.level))
+      }
+    }
+    return map
+  })
+
+  // The whole school's events always; the others when they are for one of the classes shown
+  function isForShownClasses (event) {
+    const { type, ids } = event.audience
+    if (type === 'class') {
+      return ids.some(letter => shownClasses.value.includes(letter))
+    }
+    if (type === 'level') {
+      return shownClasses.value.some(letter => ids.some(level => levelsByClass.value.get(letter)?.has(level)))
+    }
+    return true
+  }
+
+  // Types this version doesn't know are always shown
+  const isShownType = event => !getEventType(event.type) || shownTypes.value.includes(event.type)
+
+  const shownEvents = computed(() => (filter.value === 'open' ? openEvents.value : firebaseStore.eventsDTO.filter(event => actions.isVisible(event)))
+    .filter(event => isShownType(event) && isForShownClasses(event)))
 
   const pastCount = computed(() => shownEvents.value.filter(e => e.endDate < today).length)
 
-  // The weekly specialist classes, off by default; parents see their children's classes, admins pick one or all
-  const showTimetable = ref(false)
-  const ALL_CLASSES = 'all'
-  const timetableClass = ref(ALL_CLASSES)
-  const timetableClassOptions = computed(() => [
-    { value: ALL_CLASSES, title: $i18n('timetable.allClasses') },
-    ...classOptions.value.map(option => ({ value: option.value, title: option.label })),
-  ])
-  const shownSessions = computed(() => (showTimetable.value
-    ? timetable.visibleSessions.value.filter(session => timetableClass.value === ALL_CLASSES || session.classLetter === timetableClass.value)
-    : []))
+  // The timetable's sessions of the subjects and classes shown
+  const shownSessions = computed(() => timetable.sessions.value.filter(session =>
+    shownTypes.value.includes(subjectType(session.slot.subject)) && shownClasses.value.includes(session.classLetter)))
 
   // Admins adjust one week of a session: cancelled, postponed or moved
   const sessionOpen = ref(false)
@@ -441,8 +498,11 @@
   -webkit-line-clamp: unset;
 }
 
-.timetable-class {
-  max-width: 320px;
+.filters {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 16px;
 }
 
 .session-row {

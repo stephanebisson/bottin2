@@ -1,11 +1,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-banana-i18n'
-import { useEventActions } from '@/composables/useEventActions'
 import { useEventAudience } from '@/composables/useEventAudience'
 import { useTranslate } from '@/composables/useTranslate'
 import { schoolDays } from '@/config/eventTypes'
 import { subjectTeacher } from '@/config/timetable'
-import { useAuthStore } from '@/stores/auth'
 import { useFirebaseDataStore } from '@/stores/firebaseData'
 import { formatTimeRange } from '@/utils/eventDates'
 import { allTimetableSessions } from '@/utils/timetable'
@@ -17,9 +15,7 @@ import { allTimetableSessions } from '@/utils/timetable'
 export function useTimetable () {
   const $i18n = useTranslate()
   const bananaI18n = useI18n()
-  const authStore = useAuthStore()
   const firebaseStore = useFirebaseDataStore()
-  const { myChildren } = useEventActions()
   const { classOptions } = useEventAudience()
 
   // A day off school: a no-school event (pedagogical day, holiday) not cancelled, over that date
@@ -30,12 +26,6 @@ export function useTimetable () {
     const { first, last } = schoolDays(firebaseStore.eventsDTO)
     return allTimetableSessions(firebaseStore.timetableDTO, { first, last, isNoSchool })
   })
-
-  // The classes of the user's children; admins see every class
-  const myClasses = computed(() => new Set(myChildren.value.map(child => child.className).filter(Boolean)))
-  const visibleSessions = computed(() => (authStore.isAdmin
-    ? sessions.value
-    : sessions.value.filter(session => myClasses.value.has(session.classLetter))))
 
   const classLabel = letter => classOptions.value.find(option => option.value === letter)?.label ?? ''
 
@@ -49,5 +39,5 @@ export function useTimetable () {
   // The subject's teacher, from the staff title
   const sessionTeacher = session => subjectTeacher(session.slot.subject, firebaseStore.staffDTO)?.fullName ?? ''
 
-  return { sessions, visibleSessions, sessionTitle, sessionTime, sessionTeacher, classLabel }
+  return { sessions, sessionTitle, sessionTime, sessionTeacher, classLabel }
 }
