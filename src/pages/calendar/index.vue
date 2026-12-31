@@ -44,8 +44,8 @@
         </v-chip>
       </v-chip-group>
 
-      <!-- What the calendar shows: classes (the user's children's, or all) and types, timetable subjects included (off by default) -->
-      <div class="filters mb-2">
+      <!-- Admins pick what the calendar shows: classes and types, timetable subjects included (off by default) -->
+      <div v-if="authStore.isAdmin" class="filters mb-2">
         <div class="text-label-large text-medium-emphasis">{{ $i18n('events.filter.classes') }}</div>
 
         <v-chip-group v-model="shownClasses" column multiple selected-class="text-primary">
@@ -300,16 +300,12 @@
     && openNeeds(event).length > 0))
 
   // What the calendar shows: every event the user may see, or the open slots
-  // Which classes and types the calendar shows. Classes start as the user's children's (all of them for admins
-  // and users with no children); types as every event type, the timetable's subjects off
-  const classLetters = computed(() => classOptions.value.map(option => option.value))
-  const defaultClasses = computed(() => {
-    const mine = [...new Set(actions.myChildren.value.map(child => child.className).filter(Boolean))]
-    return authStore.isAdmin || mine.length === 0 ? classLetters.value : mine
-  })
+  // Admins pick which classes and types the calendar shows: every class and event type to start, the timetable's
+  // subjects off. Everyone else sees every event they may see and their children's classes' timetable
+  const myClasses = computed(() => [...new Set(actions.myChildren.value.map(child => child.className).filter(Boolean))])
   const pickedClasses = ref(null)
   const shownClasses = computed({
-    get: () => pickedClasses.value ?? defaultClasses.value,
+    get: () => pickedClasses.value ?? classOptions.value.map(option => option.value),
     set: value => {
       pickedClasses.value = value
     },
@@ -352,13 +348,14 @@
   const isShownType = event => !getEventType(event.type) || shownTypes.value.includes(event.type)
 
   const shownEvents = computed(() => (filter.value === 'open' ? openEvents.value : firebaseStore.eventsDTO.filter(event => actions.isVisible(event)))
-    .filter(event => isShownType(event) && isForShownClasses(event)))
+    .filter(event => !authStore.isAdmin || (isShownType(event) && isForShownClasses(event))))
 
   const pastCount = computed(() => shownEvents.value.filter(e => e.endDate < today).length)
 
-  // The timetable's sessions of the subjects and classes shown
-  const shownSessions = computed(() => timetable.sessions.value.filter(session =>
-    shownTypes.value.includes(subjectType(session.slot.subject)) && shownClasses.value.includes(session.classLetter)))
+  // The timetable's sessions: of the subjects and classes picked for admins, of their children's classes for everyone else
+  const shownSessions = computed(() => timetable.sessions.value.filter(session => (authStore.isAdmin
+    ? shownTypes.value.includes(subjectType(session.slot.subject)) && shownClasses.value.includes(session.classLetter)
+    : myClasses.value.includes(session.classLetter))))
 
   // Admins adjust one week of a session: cancelled, postponed or moved
   const sessionOpen = ref(false)
